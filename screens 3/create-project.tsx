@@ -16,21 +16,31 @@ import {
 } from '../projectStorage';
 
 type Props = {
+  projectToEdit?: Project;
   onCreated?: (project: Project) => void;
   onCancel?: () => void;
 };
 
 export default function CreateProjectScreen({
+  projectToEdit,
   onCreated,
   onCancel,
 }: Props) {
-  const [name, setName] = useState('');
-  const [area, setArea] = useState('');
-  const [rooms, setRooms] = useState('');
-  const [location, setLocation] = useState('');
+  const isEditing = projectToEdit !== undefined;
+
+  const [name, setName] = useState(projectToEdit ? projectToEdit.name : '');
+  const [area, setArea] = useState(
+    projectToEdit ? String(projectToEdit.area) : ''
+  );
+  const [rooms, setRooms] = useState(
+    projectToEdit ? String(projectToEdit.rooms) : ''
+  );
+  const [location, setLocation] = useState(
+    projectToEdit ? projectToEdit.location : ''
+  );
   const [saving, setSaving] = useState(false);
 
-  const createProject = async () => {
+  const saveProject = async () => {
     const areaNumber = Number(area);
     const roomsNumber = Number(rooms);
 
@@ -59,6 +69,24 @@ export default function CreateProjectScreen({
 
     try {
       const current = await loadProjects();
+
+      if (projectToEdit) {
+        const updatedProject: Project = {
+          ...projectToEdit,
+          name: name.trim(),
+          area: areaNumber,
+          rooms: roomsNumber,
+          location: location.trim(),
+        };
+
+        const updatedList = current.map(item =>
+          item.id === projectToEdit.id ? updatedProject : item
+        );
+
+        await saveProjects(updatedList);
+        onCreated?.(updatedProject);
+        return;
+      }
 
       const project: Project = {
         id: `${Date.now()}-${Math.random()
@@ -98,9 +126,13 @@ export default function CreateProjectScreen({
       keyboardShouldPersistTaps="handled"
     >
       <Text style={styles.eyebrow}>SMART HOME FINISHER</Text>
-      <Text style={styles.heading}>Create Project</Text>
+      <Text style={styles.heading}>
+        {isEditing ? 'Edit Project' : 'Create Project'}
+      </Text>
       <Text style={styles.subtitle}>
-        Set up the apartment you want to finish.
+        {isEditing
+          ? 'Update the details of your apartment.'
+          : 'Set up the apartment you want to finish.'}
       </Text>
 
       <View style={styles.card}>
@@ -145,11 +177,15 @@ export default function CreateProjectScreen({
 
         <TouchableOpacity
           style={[styles.button, saving && styles.disabled]}
-          onPress={createProject}
+          onPress={saveProject}
           disabled={saving}
         >
           <Text style={styles.buttonText}>
-            {saving ? 'Saving...' : 'Create Project'}
+            {saving
+              ? 'Saving...'
+              : isEditing
+              ? 'Save Changes'
+              : 'Create Project'}
           </Text>
         </TouchableOpacity>
 
