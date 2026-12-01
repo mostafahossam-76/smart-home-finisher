@@ -21,6 +21,8 @@ import MaterialComparison from './screens/MaterialComparison';
 import ProgressTracker from './screens/ProgressTracker';
 import MaterialsScreens from './screens/MaterialsScreens';
 
+import { Project } from './projectStorage';
+
 type Screen =
   | 'Projects'
   | 'Create'
@@ -36,6 +38,9 @@ export default function App() {
     undefined
   );
   const [menuVisible, setMenuVisible] = useState(false);
+  const [editingProject, setEditingProject] = useState<
+    Project | undefined
+  >(undefined);
 
   const openTasks = (projectId: string) => {
     setTaskProjectId(projectId);
@@ -56,7 +61,18 @@ export default function App() {
     { value: 'Progress', label: 'Progress Tracker', icon: '📊' },
   ];
 
+  const openEditProject = (project: Project) => {
+    setEditingProject(project);
+    setScreen('Create');
+  };
+
+  const closeProjectForm = () => {
+    setEditingProject(undefined);
+    setScreen('Projects');
+  };
+
   const selectScreen = (value: Screen) => {
+    setEditingProject(undefined);
     setScreen(value);
     setMenuVisible(false);
   };
@@ -85,13 +101,16 @@ export default function App() {
           <DashboardScreen
             onCreateProject={() => setScreen('Create')}
             onOpenTasks={openTasks}
+            onEditProject={openEditProject}
           />
         )}
 
         {screen === 'Create' && (
           <CreateProjectScreen
-            onCreated={() => setScreen('Projects')}
-            onCancel={() => setScreen('Projects')}
+            key={editingProject ? editingProject.id : 'new'}
+            projectToEdit={editingProject}
+            onCreated={closeProjectForm}
+            onCancel={closeProjectForm}
           />
         )}
 

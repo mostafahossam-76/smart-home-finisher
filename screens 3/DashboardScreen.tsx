@@ -24,11 +24,13 @@ import {
 type Props = {
   onCreateProject: () => void;
   onOpenTasks: (projectId: string) => void;
+  onEditProject: (project: Project) => void;
 };
 
 export default function DashboardScreen({
   onCreateProject,
   onOpenTasks,
+  onEditProject,
 }: Props) {
   const [projects, setProjects] = useState<Project[]>([]);
   const [tasksByProject, setTasksByProject] =
@@ -251,6 +253,17 @@ export default function DashboardScreen({
               >
                 <Text style={styles.secondaryButtonText}>
                   Manage Finishing Tasks →
+                </Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={styles.secondaryButton}
+                onPress={() => onEditProject(project)}
+                accessibilityRole="button"
+                accessibilityLabel={`Edit ${project.name}`}
+              >
+                <Text style={styles.secondaryButtonText}>
+                  Edit project
                 </Text>
               </TouchableOpacity>
 
