@@ -50,6 +50,11 @@ export function useDashboardViewModel() {
     0
   );
 
+  // Progress of all tasks in all projects together.
+  const overall = calculateProgress(
+    projects.flatMap(project => tasksByProject[project.id] || [])
+  );
+
   const deleteProject = (project: Project) => {
     confirmAction(
       'Delete project?',
@@ -86,6 +91,7 @@ export function useDashboardViewModel() {
     loading,
     errorMessage,
     completedTotal,
+    overall,
     getProgress,
     deleteProject,
     refresh,

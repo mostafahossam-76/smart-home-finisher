@@ -7,10 +7,11 @@ import {
   ViewStyle,
 } from 'react-native';
 
-import { colors, fontSizes, radius, spacing } from '@/theme/tokens';
+import { useTheme } from '@/theme/ThemeContext';
+import { fontSizes, radius, spacing, ThemeColors } from '@/theme/tokens';
 
 // One button style for the whole app.
-// variant: primary = orange, secondary = outlined navy, danger = red text.
+// variant: primary = orange, secondary = outlined, danger = red text.
 
 type Props = {
   title: string;
@@ -29,6 +30,8 @@ export function AppButton({
   loading = false,
   style,
 }: Props) {
+  const { colors } = useTheme();
+  const styles = createStyles(colors);
   const isDisabled = disabled || loading;
 
   return (
@@ -47,7 +50,7 @@ export function AppButton({
     >
       {loading ? (
         <ActivityIndicator
-          color={variant === 'primary' ? colors.white : colors.primary}
+          color={variant === 'primary' ? colors.white : colors.title}
         />
       ) : (
         <Text style={[styles.text, styles[`${variant}Text`]]}>{title}</Text>
@@ -56,43 +59,45 @@ export function AppButton({
   );
 }
 
-const styles = StyleSheet.create({
-  button: {
-    minHeight: 48,
-    borderRadius: radius.md,
-    paddingHorizontal: spacing.md,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: spacing.sm,
-  },
-  primary: {
-    backgroundColor: colors.accent,
-  },
-  secondary: {
-    backgroundColor: colors.surface,
-    borderWidth: 1.5,
-    borderColor: colors.primary,
-  },
-  danger: {
-    backgroundColor: colors.dangerLight,
-  },
-  pressed: {
-    opacity: 0.75,
-  },
-  disabled: {
-    opacity: 0.5,
-  },
-  text: {
-    fontSize: fontSizes.body,
-    fontWeight: '700',
-  },
-  primaryText: {
-    color: colors.white,
-  },
-  secondaryText: {
-    color: colors.primary,
-  },
-  dangerText: {
-    color: colors.danger,
-  },
-});
+function createStyles(colors: ThemeColors) {
+  return StyleSheet.create({
+    button: {
+      minHeight: 48,
+      borderRadius: radius.md,
+      paddingHorizontal: spacing.md,
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginTop: spacing.sm,
+    },
+    primary: {
+      backgroundColor: colors.accent,
+    },
+    secondary: {
+      backgroundColor: colors.surface,
+      borderWidth: 1.5,
+      borderColor: colors.title,
+    },
+    danger: {
+      backgroundColor: colors.dangerLight,
+    },
+    pressed: {
+      opacity: 0.75,
+    },
+    disabled: {
+      opacity: 0.5,
+    },
+    text: {
+      fontSize: fontSizes.body,
+      fontWeight: '700',
+    },
+    primaryText: {
+      color: colors.white,
+    },
+    secondaryText: {
+      color: colors.title,
+    },
+    dangerText: {
+      color: colors.danger,
+    },
+  });
+}

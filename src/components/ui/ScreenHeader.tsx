@@ -1,7 +1,8 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { colors, fontSizes, spacing } from '@/theme/tokens';
+import { useTheme } from '@/theme/ThemeContext';
+import { fontSizes, spacing, ThemeColors } from '@/theme/tokens';
 
 // The title area at the top of every screen.
 
@@ -11,6 +12,9 @@ type Props = {
 };
 
 export function ScreenHeader({ title, subtitle }: Props) {
+  const { colors } = useTheme();
+  const styles = createStyles(colors);
+
   return (
     <View style={styles.header}>
       <Text style={styles.title}>{title}</Text>
@@ -19,19 +23,21 @@ export function ScreenHeader({ title, subtitle }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
-  header: {
-    marginBottom: spacing.lg,
-  },
-  title: {
-    color: colors.primary,
-    fontSize: fontSizes.heading,
-    fontWeight: '800',
-  },
-  subtitle: {
-    color: colors.muted,
-    fontSize: fontSizes.body,
-    lineHeight: 22,
-    marginTop: spacing.xs,
-  },
-});
+function createStyles(colors: ThemeColors) {
+  return StyleSheet.create({
+    header: {
+      marginBottom: spacing.lg,
+    },
+    title: {
+      color: colors.title,
+      fontSize: fontSizes.heading,
+      fontWeight: '800',
+    },
+    subtitle: {
+      color: colors.muted,
+      fontSize: fontSizes.body,
+      lineHeight: 22,
+      marginTop: spacing.xs,
+    },
+  });
+}

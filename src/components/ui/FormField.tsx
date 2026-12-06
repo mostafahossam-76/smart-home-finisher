@@ -7,7 +7,8 @@ import {
   View,
 } from 'react-native';
 
-import { colors, fontSizes, radius, spacing } from '@/theme/tokens';
+import { useTheme } from '@/theme/ThemeContext';
+import { fontSizes, radius, spacing, ThemeColors } from '@/theme/tokens';
 
 // A label + text input + red error message under it.
 // Every form in the app uses this, so all errors look the same.
@@ -31,6 +32,9 @@ export function FormField({
   keyboardType,
   maxLength,
 }: Props) {
+  const { colors } = useTheme();
+  const styles = createStyles(colors);
+
   return (
     <View style={styles.field}>
       <Text style={styles.label}>{label}</Text>
@@ -49,33 +53,35 @@ export function FormField({
   );
 }
 
-const styles = StyleSheet.create({
-  field: {
-    marginBottom: spacing.md,
-  },
-  label: {
-    color: colors.primary,
-    fontSize: fontSizes.small,
-    fontWeight: '700',
-    marginBottom: spacing.xs,
-  },
-  input: {
-    backgroundColor: colors.background,
-    borderWidth: 1.5,
-    borderColor: colors.border,
-    borderRadius: radius.md,
-    paddingHorizontal: spacing.md,
-    paddingVertical: 12,
-    fontSize: fontSizes.body,
-    color: colors.text,
-  },
-  inputError: {
-    borderColor: colors.danger,
-    backgroundColor: colors.dangerLight,
-  },
-  error: {
-    color: colors.danger,
-    fontSize: fontSizes.small,
-    marginTop: spacing.xs,
-  },
-});
+function createStyles(colors: ThemeColors) {
+  return StyleSheet.create({
+    field: {
+      marginBottom: spacing.md,
+    },
+    label: {
+      color: colors.title,
+      fontSize: fontSizes.small,
+      fontWeight: '700',
+      marginBottom: spacing.xs,
+    },
+    input: {
+      backgroundColor: colors.background,
+      borderWidth: 1.5,
+      borderColor: colors.border,
+      borderRadius: radius.md,
+      paddingHorizontal: spacing.md,
+      paddingVertical: 12,
+      fontSize: fontSizes.body,
+      color: colors.text,
+    },
+    inputError: {
+      borderColor: colors.danger,
+      backgroundColor: colors.dangerLight,
+    },
+    error: {
+      color: colors.danger,
+      fontSize: fontSizes.small,
+      marginTop: spacing.xs,
+    },
+  });
+}
