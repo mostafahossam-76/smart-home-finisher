@@ -1,10 +1,7 @@
-
-import React, { useCallback, useEffect, useState } from 'react';
+import React from 'react';
 
 import {
   ActivityIndicator,
-  Alert,
-  Platform,
   ScrollView,
   StyleSheet,
   Text,
@@ -12,14 +9,10 @@ import {
   View,
 } from 'react-native';
 
-import {
-  loadProjects,
-  loadTasks,
-  saveProjects,
-  saveTasks,
-  Project,
-  FinishingTask,
-} from '../projectStorage';
+import { Project } from '@/features/projects/model';
+import { useDashboardViewModel } from '@/features/projects/useDashboardViewModel';
+
+// View: shows the projects and passes button presses to the ViewModel.
 
 type Props = {
   onCreateProject: () => void;
@@ -32,99 +25,15 @@ export default function DashboardScreen({
   onOpenTasks,
   onEditProject,
 }: Props) {
-  const [projects, setProjects] = useState<Project[]>([]);
-  const [tasksByProject, setTasksByProject] =
-    useState<Record<string, FinishingTask[]>>({});
-  const [loading, setLoading] = useState(true);
-
-  const refresh = useCallback(async () => {
-    try {
-      const [savedProjects, savedTasks] = await Promise.all([
-        loadProjects(),
-        loadTasks(),
-      ]);
-
-      setProjects(savedProjects);
-      setTasksByProject(savedTasks);
-    } catch {
-      if (Platform.OS === 'web') {
-        window.alert('Unable to load projects and progress.');
-      } else {
-        Alert.alert(
-          'Could not load',
-          'Unable to load projects and progress.'
-        );
-      }
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    refresh();
-  }, [refresh]);
-
-  const removeProject = (project: Project) => {
-    const deleteConfirmed = async () => {
-      try {
-        const updatedProjects = projects.filter(
-          item => item.id !== project.id
-        );
-
-        const updatedTasks = { ...tasksByProject };
-        delete updatedTasks[project.id];
-
-        await Promise.all([
-          saveProjects(updatedProjects),
-          saveTasks(updatedTasks),
-        ]);
-
-        setProjects(updatedProjects);
-        setTasksByProject(updatedTasks);
-      } catch {
-        if (Platform.OS === 'web') {
-          window.alert(
-            'The project could not be deleted. Please try again.'
-          );
-        } else {
-          Alert.alert(
-            'Delete failed',
-            'The project could not be deleted.'
-          );
-        }
-      }
-    };
-
-    if (Platform.OS === 'web') {
-      const confirmed = window.confirm(
-        `Delete "${project.name}" and its finishing tasks?`
-      );
-
-      if (confirmed) {
-        void deleteConfirmed();
-      }
-
-      return;
-    }
-
-    Alert.alert(
-      'Delete project?',
-      `Delete "${project.name}" and its finishing tasks?`,
-      [
-        {
-          text: 'Cancel',
-          style: 'cancel',
-        },
-        {
-          text: 'Delete',
-          style: 'destructive',
-          onPress: () => {
-            void deleteConfirmed();
-          },
-        },
-      ]
-    );
-  };
+  const {
+    projects,
+    loading,
+    errorMessage,
+    completedTotal,
+    getProgress,
+    deleteProject,
+    refresh,
+  } = useDashboardViewModel();
 
   if (loading) {
     return (
@@ -135,14 +44,18 @@ export default function DashboardScreen({
     );
   }
 
-  const completedTotal = projects.reduce(
-    (sum, project) =>
-      sum +
-      (tasksByProject[project.id] || []).filter(
-        task => task.completed
-      ).length,
-    0
-  );
+  if (errorMessage) {
+    return (
+      <View style={styles.loading}>
+        <Text style={styles.emptyTitle}>Something went wrong</Text>
+        <Text style={styles.muted}>{errorMessage}</Text>
+
+        <TouchableOpacity style={styles.primaryButton} onPress={refresh}>
+          <Text style={styles.primaryButtonText}>Try again</Text>
+        </TouchableOpacity>
+      </View>
+    );
+  }
 
   return (
     <ScrollView
@@ -197,14 +110,7 @@ export default function DashboardScreen({
         </View>
       ) : (
         projects.map(project => {
-          const tasks = tasksByProject[project.id] || [];
-          const completed = tasks.filter(
-            task => task.completed
-          ).length;
-
-          const progress = tasks.length
-            ? Math.round((completed / tasks.length) * 100)
-            : 0;
+          const progress = getProgress(project.id);
 
           return (
             <View key={project.id} style={styles.projectCard}>
@@ -230,7 +136,7 @@ export default function DashboardScreen({
                   Finishing progress
                 </Text>
                 <Text style={styles.progressPercent}>
-                  {progress}%
+                  {progress.percent}%
                 </Text>
               </View>
 
@@ -238,13 +144,13 @@ export default function DashboardScreen({
                 <View
                   style={[
                     styles.progressFill,
-                    { width: `${progress}%` },
+                    { width: `${progress.percent}%` },
                   ]}
                 />
               </View>
 
               <Text style={styles.muted}>
-                {completed} of {tasks.length} tasks completed
+                {progress.completed} of {progress.total} tasks completed
               </Text>
 
               <TouchableOpacity
@@ -269,7 +175,7 @@ export default function DashboardScreen({
 
               <TouchableOpacity
                 style={styles.deleteButton}
-                onPress={() => removeProject(project)}
+                onPress={() => deleteProject(project)}
                 accessibilityRole="button"
                 accessibilityLabel={`Delete ${project.name}`}
               >

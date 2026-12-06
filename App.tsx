@@ -12,14 +12,14 @@ import {
   ScrollView,
 } from 'react-native';
 
-import DashboardScreen from './screens 3/DashboardScreen';
-import CreateProjectScreen from './screens 3/create-project';
-import FinishingTasksScreen from './screens 3/finishing-tasks';
+import DashboardScreen from './screen/DashboardScreen';
+import CreateProjectScreen from './screen/create-project';
+import FinishingTasksScreen from './screen/finishing-tasks';
 
-import CostEstimator from './screens/CostEstimator';
-import MaterialComparison from './screens/MaterialComparison';
-import ProgressTracker from './screens/ProgressTracker';
-import MaterialsScreens from './screens/MaterialsScreens';
+import CostEstimator from './screen/CostEstimator';
+import MaterialComparison from './screen/MaterialComparison';
+import ProgressTracker from './screen/ProgressTracker';
+import MaterialsScreens from './screen/MaterialsScreens';
 
 import { Project } from './projectStorage';
 

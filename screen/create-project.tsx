@@ -1,6 +1,5 @@
-import React, { useState } from 'react';
+import React from 'react';
 import {
-  Alert,
   ScrollView,
   StyleSheet,
   Text,
@@ -9,11 +8,11 @@ import {
   View,
 } from 'react-native';
 
-import {
-  loadProjects,
-  saveProjects,
-  Project,
-} from '../projectStorage';
+import { Project } from '@/features/projects/model';
+import { useProjectFormViewModel } from '@/features/projects/useProjectFormViewModel';
+
+// View: the Create / Edit Project form.
+// All checking and saving happens in the ViewModel.
 
 type Props = {
   projectToEdit?: Project;
@@ -26,98 +25,8 @@ export default function CreateProjectScreen({
   onCreated,
   onCancel,
 }: Props) {
-  const isEditing = projectToEdit !== undefined;
-
-  const [name, setName] = useState(projectToEdit ? projectToEdit.name : '');
-  const [area, setArea] = useState(
-    projectToEdit ? String(projectToEdit.area) : ''
-  );
-  const [rooms, setRooms] = useState(
-    projectToEdit ? String(projectToEdit.rooms) : ''
-  );
-  const [location, setLocation] = useState(
-    projectToEdit ? projectToEdit.location : ''
-  );
-  const [saving, setSaving] = useState(false);
-
-  const saveProject = async () => {
-    const areaNumber = Number(area);
-    const roomsNumber = Number(rooms);
-
-    if (!name.trim() || !area.trim() || !rooms.trim()) {
-      Alert.alert(
-        'Missing information',
-        'Enter the project name, apartment area, and number of rooms.'
-      );
-      return;
-    }
-
-    if (
-      !Number.isFinite(areaNumber) ||
-      areaNumber <= 0 ||
-      !Number.isInteger(roomsNumber) ||
-      roomsNumber <= 0
-    ) {
-      Alert.alert(
-        'Invalid information',
-        'Area must be positive and rooms must be a positive whole number.'
-      );
-      return;
-    }
-
-    setSaving(true);
-
-    try {
-      const current = await loadProjects();
-
-      if (projectToEdit) {
-        const updatedProject: Project = {
-          ...projectToEdit,
-          name: name.trim(),
-          area: areaNumber,
-          rooms: roomsNumber,
-          location: location.trim(),
-        };
-
-        const updatedList = current.map(item =>
-          item.id === projectToEdit.id ? updatedProject : item
-        );
-
-        await saveProjects(updatedList);
-        onCreated?.(updatedProject);
-        return;
-      }
-
-      const project: Project = {
-        id: `${Date.now()}-${Math.random()
-          .toString(36)
-          .slice(2, 8)}`,
-        name: name.trim(),
-        area: areaNumber,
-        rooms: roomsNumber,
-        location: location.trim(),
-        budget: 0,
-        spent: 0,
-        createdAt: new Date().toISOString(),
-      };
-
-      await saveProjects([project, ...current]);
-
-      setName('');
-      setArea('');
-      setRooms('');
-      setLocation('');
-
-      onCreated?.(project);
-    } catch {
-      Alert.alert(
-        'Save failed',
-        'The project could not be saved. Please try again.'
-      );
-    } finally {
-      setSaving(false);
-    }
-  };
+  const { form, errors, saving, isEditing, updateField, save } =
+    useProjectFormViewModel(projectToEdit, onCreated);
 
   return (
     <ScrollView
@@ -138,37 +47,43 @@ export default function CreateProjectScreen({
       <View style={styles.card}>
         <Text style={styles.label}>Project name *</Text>
         <TextInput
-          style={styles.input}
+          style={[styles.input, errors.name ? styles.inputError : null]}
           placeholder="e.g. My New Apartment"
-          value={name}
-          onChangeText={setName}
+          value={form.name}
+          onChangeText={value => updateField('name', value)}
         />
+        {errors.name && <Text style={styles.errorText}>{errors.name}</Text>}
 
         <Text style={styles.label}>Apartment area (m²) *</Text>
         <TextInput
-          style={styles.input}
+          style={[styles.input, errors.area ? styles.inputError : null]}
           placeholder="e.g. 120"
           keyboardType="decimal-pad"
-          value={area}
-          onChangeText={setArea}
+          value={form.area}
+          onChangeText={value => updateField('area', value)}
         />
+        {errors.area && <Text style={styles.errorText}>{errors.area}</Text>}
 
         <Text style={styles.label}>Number of rooms *</Text>
         <TextInput
-          style={styles.input}
+          style={[styles.input, errors.rooms ? styles.inputError : null]}
           placeholder="e.g. 3"
           keyboardType="number-pad"
-          value={rooms}
-          onChangeText={setRooms}
+          value={form.rooms}
+          onChangeText={value => updateField('rooms', value)}
         />
+        {errors.rooms && <Text style={styles.errorText}>{errors.rooms}</Text>}
 
         <Text style={styles.label}>Location (optional)</Text>
         <TextInput
-          style={styles.input}
+          style={[styles.input, errors.location ? styles.inputError : null]}
           placeholder="e.g. New Cairo"
-          value={location}
-          onChangeText={setLocation}
+          value={form.location}
+          onChangeText={value => updateField('location', value)}
         />
+        {errors.location && (
+          <Text style={styles.errorText}>{errors.location}</Text>
+        )}
 
         <Text style={styles.helper}>
           You can manage finishing tasks and progress after
@@ -177,7 +92,7 @@ export default function CreateProjectScreen({
 
         <TouchableOpacity
           style={[styles.button, saving && styles.disabled]}
-          onPress={saveProject}
+          onPress={save}
           disabled={saving}
         >
           <Text style={styles.buttonText}>
@@ -203,6 +118,14 @@ export default function CreateProjectScreen({
 }
 
 const styles = StyleSheet.create({
+  inputError: {
+    borderColor: '#C0392B',
+  },
+  errorText: {
+    color: '#C0392B',
+    fontSize: 13,
+    marginTop: 6,
+  },
   screen: {
     flex: 1,
     backgroundColor: '#F5F7F2',
