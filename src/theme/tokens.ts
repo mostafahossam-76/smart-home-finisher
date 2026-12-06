@@ -4,7 +4,7 @@
 export type ThemeColors = {
   header: string; // top bar and tab bar background
   headerText: string; // text and icons on the header
-  accent: string; // warm orange: buttons, active tab, highlights
+  accent: string; // green: buttons, active tab, highlights
   accentLight: string;
   background: string; // screen background
   surface: string; // cards and input boxes
@@ -21,41 +21,41 @@ export type ThemeColors = {
 };
 
 export const lightColors: ThemeColors = {
-  header: '#1E2A44',
+  header: '#1F4D3A',
   headerText: '#FFFFFF',
-  accent: '#F28C38',
-  accentLight: '#FDEBDC',
-  background: '#F6F7FB',
+  accent: '#2F855A',
+  accentLight: '#E3F2EA',
+  background: '#F3F6F4',
   surface: '#FFFFFF',
-  title: '#1E2A44',
+  title: '#1B3A2C',
   text: '#1F2937',
-  muted: '#6B7280',
-  border: '#E5E7EB',
-  success: '#2E9E6B',
-  successLight: '#E3F4EC',
+  muted: '#6B7A72',
+  border: '#E1E8E4',
+  success: '#2F855A',
+  successLight: '#E3F2EA',
   danger: '#D64545',
   dangerLight: '#FDECEC',
   white: '#FFFFFF',
-  tabInactive: '#9AA5B8',
+  tabInactive: '#A9C7B8',
 };
 
 export const darkColors: ThemeColors = {
-  header: '#111827',
-  headerText: '#F9FAFB',
-  accent: '#F59E4B',
-  accentLight: '#3A2A1C',
-  background: '#0B1120',
-  surface: '#1A2233',
-  title: '#F9FAFB',
-  text: '#E5E7EB',
-  muted: '#9CA3AF',
-  border: '#2A3447',
-  success: '#34C285',
-  successLight: '#16352A',
+  header: '#10231A',
+  headerText: '#F1F5F3',
+  accent: '#3FA66F',
+  accentLight: '#1A3326',
+  background: '#0B1511',
+  surface: '#15221C',
+  title: '#F1F5F3',
+  text: '#E2E8E4',
+  muted: '#9AAFA4',
+  border: '#24362D',
+  success: '#48BB78',
+  successLight: '#1A3326',
   danger: '#F07070',
   dangerLight: '#3A1E22',
   white: '#FFFFFF',
-  tabInactive: '#6B7280',
+  tabInactive: '#5F7A6C',
 };
 
 export const spacing = {

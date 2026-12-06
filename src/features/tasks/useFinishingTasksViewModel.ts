@@ -6,12 +6,9 @@ import {
   buildSuggestedTasks,
   calculateProgress,
   createTask,
-  filterAndSortTasks,
   FinishingTask,
-  isOverdue,
   loadTasks,
   saveTasks,
-  TaskFilter,
   TaskFormErrors,
   TasksByProject,
   validateTaskForm,
@@ -32,7 +29,6 @@ export function useFinishingTasksViewModel(initialProjectId?: string) {
   const [errors, setErrors] = useState<TaskFormErrors>({});
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [filter, setFilter] = useState<TaskFilter>('All');
 
   const refresh = useCallback(async () => {
     setLoading(true);
@@ -66,8 +62,6 @@ export function useFinishingTasksViewModel(initialProjectId?: string) {
 
   const tasks = selectedProjectId ? tasksByProject[selectedProjectId] || [] : [];
   const progress = calculateProgress(tasks);
-  const visibleTasks = filterAndSortTasks(tasks, filter);
-  const overdueCount = tasks.filter(task => isOverdue(task)).length;
 
   // Saves first, then updates the screen, so the screen never shows
   // a change that was not saved.
@@ -165,10 +159,6 @@ export function useFinishingTasksViewModel(initialProjectId?: string) {
     projects,
     selectedProjectId,
     tasks,
-    visibleTasks,
-    filter,
-    setFilter,
-    overdueCount,
     progress,
     taskTitle,
     deadline,

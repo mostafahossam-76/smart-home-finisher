@@ -59,18 +59,12 @@ function ProjectsRoute() {
 }
 
 function TasksRoute() {
-  const navigation = useNavigation<RootNavigation>();
   const route = useRoute<RouteProp<MainTabParamList, 'Tasks'>>();
   const isFocused = useIsFocused();
 
   if (!isFocused) return null;
 
-  return (
-    <FinishingTasksScreen
-      initialProjectId={route.params?.projectId}
-      onGoToProjects={() => navigation.navigate('Main', { screen: 'Projects' })}
-    />
-  );
+  return <FinishingTasksScreen initialProjectId={route.params?.projectId} />;
 }
 
 function MaterialsRoute() {
@@ -87,19 +81,6 @@ function ToolsRoute() {
       onOpenCostEstimator={() => navigation.navigate('CostEstimator')}
       onOpenComparison={() => navigation.navigate('MaterialComparison')}
       onOpenProgress={() => navigation.navigate('ProgressTracker')}
-    />
-  );
-}
-
-function ProgressTrackerRoute() {
-  const navigation = useNavigation<RootNavigation>();
-
-  return (
-    <ProgressTracker
-      onOpenProject={projectId =>
-        navigation.navigate('Main', { screen: 'Tasks', params: { projectId } })
-      }
-      onGoToProjects={() => navigation.navigate('Main', { screen: 'Projects' })}
     />
   );
 }
@@ -206,11 +187,7 @@ export default function RootNavigator() {
           component={MaterialComparison}
           options={{ title: 'Material Comparison' }}
         />
-        <Stack.Screen
-          name="ProgressTracker"
-          component={ProgressTrackerRoute}
-          options={{ title: 'Progress Tracker' }}
-        />
+        <Stack.Screen name="ProgressTracker" component={ProgressTracker} options={{ title: 'Progress Tracker' }} />
       </Stack.Navigator>
     </NavigationContainer>
   );
