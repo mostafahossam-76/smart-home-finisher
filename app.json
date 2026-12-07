@@ -17,7 +17,13 @@
           "backgroundColor": "#ffffff"
         }
       ],
-      "expo-status-bar"
+      "expo-status-bar",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow Smart Home Finisher to use the camera to take before and after photos of your projects."
+        }
+      ]
     ],
     "orientation": "portrait",
     "icon": "./assets/icon.png",
