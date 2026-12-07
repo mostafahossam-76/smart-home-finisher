@@ -10,6 +10,9 @@ import {
   SafeAreaView,
 } from "react-native";
 
+import { useTheme } from '@/theme/ThemeContext';
+import { shadow, ThemeColors } from '@/theme/tokens';
+
 type Material = {
   id: number;
   name: string;
@@ -72,6 +75,9 @@ const CATEGORIES = ["All", "Tiles", "Paint", "Flooring", "Lighting"];
 type Tab = "Catalog" | "My List" | "Saved";
 
 export default function MaterialsScreens() {
+  const { colors } = useTheme();
+  const styles = createStyles(colors);
+
   const [tab, setTab] = useState<Tab>("Catalog");
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All");
@@ -268,7 +274,7 @@ export default function MaterialsScreens() {
             <TextInput
               style={styles.searchInput}
               placeholder="Search materials..."
-              placeholderTextColor="#999D98"
+              placeholderTextColor={colors.muted}
               value={search}
               onChangeText={setSearch}
             />
@@ -348,246 +354,249 @@ export default function MaterialsScreens() {
   );
 }
 
-const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: "#F5F6F0",
-  },
-  container: {
-    flex: 1,
-  },
-  scrollContent: {
-    padding: 22,
-    paddingTop: 25,
-    paddingBottom: 45,
-  },
-  brand: {
-    color: "#28664C",
-    fontSize: 13,
-    fontWeight: "800",
-    letterSpacing: 3,
-    marginBottom: 12,
-  },
-  title: {
-    color: "#203A2F",
-    fontSize: 30,
-    fontWeight: "800",
-    marginBottom: 5,
-  },
-  subtitle: {
-    color: "#818780",
-    fontSize: 16,
-    marginBottom: 25,
-  },
-  tabs: {
-    flexDirection: "row",
-    backgroundColor: "#E6EAE3",
-    padding: 5,
-    borderRadius: 16,
-    marginBottom: 22,
-  },
-  tab: {
-    flex: 1,
-    paddingVertical: 14,
-    alignItems: "center",
-    borderRadius: 12,
-  },
-  activeTab: {
-    backgroundColor: "#28664C",
-  },
-  tabText: {
-    color: "#58625A",
-    fontSize: 12,
-    fontWeight: "600",
-  },
-  activeTabText: {
-    color: "#FFFFFF",
-  },
-  searchInput: {
-    backgroundColor: "#FFFFFF",
-    borderWidth: 1,
-    borderColor: "#DFE3DC",
-    borderRadius: 14,
-    paddingHorizontal: 16,
-    paddingVertical: 15,
-    fontSize: 16,
-    marginBottom: 16,
-    color: "#203A2F",
-  },
-  categoryScroll: {
-    marginBottom: 20,
-    flexGrow: 0,
-  },
-  categoryContainer: {
-    gap: 8,
-    paddingRight: 5,
-  },
-  categoryChip: {
-    backgroundColor: "#E6EAE3",
-    borderRadius: 24,
-    paddingHorizontal: 17,
-    paddingVertical: 11,
-  },
-  activeCategoryChip: {
-    backgroundColor: "#28664C",
-  },
-  categoryChipText: {
-    color: "#59645B",
-    fontSize: 13,
-  },
-  activeCategoryText: {
-    color: "#FFFFFF",
-    fontWeight: "700",
-  },
-  totalCard: {
-    backgroundColor: "#28664C",
-    padding: 24,
-    borderRadius: 20,
-    marginBottom: 25,
-  },
-  totalLabel: {
-    color: "#DDE9DF",
-    fontSize: 15,
-    marginBottom: 8,
-  },
-  totalAmount: {
-    color: "#FFFFFF",
-    fontSize: 34,
-    fontWeight: "800",
-  },
-  card: {
-    backgroundColor: "#FFFFFF",
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: "#E4E7E0",
-    overflow: "hidden",
-    marginBottom: 20,
-  },
-  materialImage: {
-    width: "100%",
-    height: 185,
-    backgroundColor: "#E6EAE3",
-  },
-  cardContent: {
-    padding: 17,
-  },
-  cardHeading: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    marginBottom: 15,
-  },
-  materialDetails: {
-    flex: 1,
-  },
-  categoryLabel: {
-    color: "#28664C",
-    fontWeight: "700",
-    fontSize: 13,
-    marginBottom: 6,
-  },
-  materialName: {
-    color: "#253B30",
-    fontWeight: "800",
-    fontSize: 19,
-    marginBottom: 8,
-  },
-  price: {
-    color: "#28664C",
-    fontWeight: "800",
-    fontSize: 17,
-  },
-  heartButton: {
-    width: 42,
-    height: 42,
-    borderRadius: 22,
-    backgroundColor: "#F5F6F0",
-    alignItems: "center",
-    justifyContent: "center",
-    marginLeft: 8,
-  },
-  heart: {
-    color: "#C34E5D",
-    fontSize: 27,
-  },
-  primaryButton: {
-    backgroundColor: "#28664C",
-    borderRadius: 12,
-    paddingVertical: 15,
-    paddingHorizontal: 12,
-    alignItems: "center",
-    marginTop: 5,
-  },
-  primaryButtonText: {
-    color: "#FFFFFF",
-    fontSize: 15,
-    fontWeight: "800",
-  },
-  quantityRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    flexWrap: "wrap",
-  },
-  quantityButton: {
-    width: 42,
-    height: 42,
-    backgroundColor: "#E6EDE4",
-    borderRadius: 12,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  quantityButtonText: {
-    color: "#28664C",
-    fontWeight: "800",
-    fontSize: 23,
-  },
-  quantity: {
-    color: "#253B30",
-    fontSize: 17,
-    fontWeight: "800",
-  },
-  removeButton: {
-    padding: 9,
-  },
-  removeText: {
-    color: "#BD5360",
-    fontSize: 14,
-  },
-  removeFavoriteButton: {
-    backgroundColor: "#FCEDEF",
-    borderRadius: 12,
-    padding: 14,
-    alignItems: "center",
-  },
-  removeFavoriteText: {
-    color: "#AE4553",
-    fontWeight: "800",
-  },
-  emptyContainer: {
-    alignItems: "center",
-    paddingVertical: 55,
-    paddingHorizontal: 10,
-  },
-  emptyTitle: {
-    color: "#46564A",
-    fontSize: 19,
-    fontWeight: "700",
-    textAlign: "center",
-    marginBottom: 10,
-  },
-  emptyText: {
-    color: "#858B83",
-    fontSize: 15,
-    textAlign: "center",
-    lineHeight: 23,
-    marginBottom: 18,
-  },
-  disclaimer: {
-    color: "#92978F",
-    textAlign: "center",
-    fontSize: 12,
-    marginTop: 15,
-    lineHeight: 19,
-  },
-});
-
+// Styles are built from the theme colours, so they follow light/dark mode.
+function createStyles(colors: ThemeColors) {
+  return StyleSheet.create({
+    safeArea: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    container: {
+      flex: 1,
+    },
+    scrollContent: {
+      padding: 22,
+      paddingTop: 25,
+      paddingBottom: 45,
+    },
+    brand: {
+      color: colors.accent,
+      fontSize: 13,
+      fontWeight: "800",
+      letterSpacing: 3,
+      marginBottom: 12,
+    },
+    title: {
+      color: colors.title,
+      fontSize: 30,
+      fontWeight: "800",
+      marginBottom: 5,
+    },
+    subtitle: {
+      color: colors.muted,
+      fontSize: 16,
+      marginBottom: 25,
+    },
+    tabs: {
+      flexDirection: "row",
+      backgroundColor: colors.border,
+      padding: 5,
+      borderRadius: 16,
+      marginBottom: 22,
+    },
+    tab: {
+      flex: 1,
+      paddingVertical: 14,
+      alignItems: "center",
+      borderRadius: 12,
+    },
+    activeTab: {
+      backgroundColor: colors.accent,
+    },
+    tabText: {
+      color: colors.text,
+      fontSize: 12,
+      fontWeight: "600",
+    },
+    activeTabText: {
+      color: colors.white,
+    },
+    searchInput: {
+      backgroundColor: colors.surface,
+      borderWidth: 1,
+      borderColor: colors.border,
+      borderRadius: 14,
+      paddingHorizontal: 16,
+      paddingVertical: 15,
+      fontSize: 16,
+      marginBottom: 16,
+      color: colors.title,
+    },
+    categoryScroll: {
+      marginBottom: 20,
+      flexGrow: 0,
+    },
+    categoryContainer: {
+      gap: 8,
+      paddingRight: 5,
+    },
+    categoryChip: {
+      backgroundColor: colors.border,
+      borderRadius: 24,
+      paddingHorizontal: 17,
+      paddingVertical: 11,
+    },
+    activeCategoryChip: {
+      backgroundColor: colors.accent,
+    },
+    categoryChipText: {
+      color: colors.text,
+      fontSize: 13,
+    },
+    activeCategoryText: {
+      color: colors.white,
+      fontWeight: "700",
+    },
+    totalCard: {
+      backgroundColor: colors.accent,
+      padding: 24,
+      borderRadius: 20,
+      marginBottom: 25,
+    },
+    totalLabel: {
+      color: colors.white,
+      fontSize: 15,
+      marginBottom: 8,
+    },
+    totalAmount: {
+      color: colors.white,
+      fontSize: 34,
+      fontWeight: "800",
+    },
+    card: {
+      backgroundColor: colors.surface,
+      ...shadow,
+      borderRadius: 20,
+      borderWidth: 1,
+      borderColor: colors.border,
+      overflow: "hidden",
+      marginBottom: 20,
+    },
+    materialImage: {
+      width: "100%",
+      height: 185,
+      backgroundColor: colors.border,
+    },
+    cardContent: {
+      padding: 17,
+    },
+    cardHeading: {
+      flexDirection: "row",
+      alignItems: "flex-start",
+      marginBottom: 15,
+    },
+    materialDetails: {
+      flex: 1,
+    },
+    categoryLabel: {
+      color: colors.accent,
+      fontWeight: "700",
+      fontSize: 13,
+      marginBottom: 6,
+    },
+    materialName: {
+      color: colors.title,
+      fontWeight: "800",
+      fontSize: 19,
+      marginBottom: 8,
+    },
+    price: {
+      color: colors.accent,
+      fontWeight: "800",
+      fontSize: 17,
+    },
+    heartButton: {
+      width: 42,
+      height: 42,
+      borderRadius: 22,
+      backgroundColor: colors.background,
+      alignItems: "center",
+      justifyContent: "center",
+      marginLeft: 8,
+    },
+    heart: {
+      color: colors.danger,
+      fontSize: 27,
+    },
+    primaryButton: {
+      backgroundColor: colors.accent,
+      borderRadius: 12,
+      paddingVertical: 15,
+      paddingHorizontal: 12,
+      alignItems: "center",
+      marginTop: 5,
+    },
+    primaryButtonText: {
+      color: colors.white,
+      fontSize: 15,
+      fontWeight: "800",
+    },
+    quantityRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 12,
+      flexWrap: "wrap",
+    },
+    quantityButton: {
+      width: 42,
+      height: 42,
+      backgroundColor: colors.accentLight,
+      borderRadius: 12,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    quantityButtonText: {
+      color: colors.accent,
+      fontWeight: "800",
+      fontSize: 23,
+    },
+    quantity: {
+      color: colors.title,
+      fontSize: 17,
+      fontWeight: "800",
+    },
+    removeButton: {
+      padding: 9,
+    },
+    removeText: {
+      color: colors.danger,
+      fontSize: 14,
+    },
+    removeFavoriteButton: {
+      backgroundColor: colors.dangerLight,
+      borderRadius: 12,
+      padding: 14,
+      alignItems: "center",
+    },
+    removeFavoriteText: {
+      color: colors.danger,
+      fontWeight: "800",
+    },
+    emptyContainer: {
+      alignItems: "center",
+      paddingVertical: 55,
+      paddingHorizontal: 10,
+    },
+    emptyTitle: {
+      color: colors.text,
+      fontSize: 19,
+      fontWeight: "700",
+      textAlign: "center",
+      marginBottom: 10,
+    },
+    emptyText: {
+      color: colors.muted,
+      fontSize: 15,
+      textAlign: "center",
+      lineHeight: 23,
+      marginBottom: 18,
+    },
+    disclaimer: {
+      color: colors.muted,
+      textAlign: "center",
+      fontSize: 12,
+      marginTop: 15,
+      lineHeight: 19,
+    },
+  });
+}
