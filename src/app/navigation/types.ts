@@ -17,4 +17,5 @@ export type RootStackParamList = {
   CostEstimator: undefined;
   MaterialComparison: undefined;
   ProgressTracker: undefined;
+  NearbyStores: { project: Project };
 };

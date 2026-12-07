@@ -21,12 +21,14 @@ type Props = {
   onCreateProject: () => void;
   onOpenTasks: (projectId: string) => void;
   onEditProject: (project: Project) => void;
+  onFindStores?: (project: Project) => void;
 };
 
 export default function DashboardScreen({
   onCreateProject,
   onOpenTasks,
   onEditProject,
+  onFindStores,
 }: Props) {
   const { colors } = useTheme();
   const styles = createStyles(colors);
@@ -167,6 +169,19 @@ export default function DashboardScreen({
                   Manage Finishing Tasks →
                 </Text>
               </TouchableOpacity>
+
+              {onFindStores ? (
+                <TouchableOpacity
+                  style={styles.secondaryButton}
+                  onPress={() => onFindStores(project)}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Find stores near ${project.name}`}
+                >
+                  <Text style={styles.secondaryButtonText}>
+                    🏪 Find stores nearby
+                  </Text>
+                </TouchableOpacity>
+              ) : null}
 
               <TouchableOpacity
                 style={styles.secondaryButton}

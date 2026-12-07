@@ -27,6 +27,7 @@ import ToolsScreen from '../../../screen/ToolsScreen';
 import CostEstimator from '../../../screen/CostEstimator';
 import MaterialComparison from '../../../screen/MaterialComparison';
 import ProgressTracker from '../../../screen/ProgressTracker';
+import NearbyStoresScreen from '../../../screen/NearbyStoresScreen';
 
 // App navigation (Lab 03): a stack with the 4 bottom tabs inside it.
 // Tabs = the main areas used all the time.
@@ -51,6 +52,7 @@ function ProjectsRoute() {
     <DashboardScreen
       onCreateProject={() => navigation.navigate('ProjectForm')}
       onEditProject={project => navigation.navigate('ProjectForm', { project })}
+      onFindStores={project => navigation.navigate('NearbyStores', { project })}
       onOpenTasks={projectId =>
         navigation.navigate('Main', { screen: 'Tasks', params: { projectId } })
       }
@@ -81,6 +83,19 @@ function ToolsRoute() {
       onOpenCostEstimator={() => navigation.navigate('CostEstimator')}
       onOpenComparison={() => navigation.navigate('MaterialComparison')}
       onOpenProgress={() => navigation.navigate('ProgressTracker')}
+    />
+  );
+}
+
+function NearbyStoresRoute() {
+  const navigation = useNavigation<RootNavigation>();
+  const route = useRoute<RouteProp<RootStackParamList, 'NearbyStores'>>();
+  const { project } = route.params;
+
+  return (
+    <NearbyStoresScreen
+      project={project}
+      onEditProject={() => navigation.navigate('ProjectForm', { project })}
     />
   );
 }
@@ -188,6 +203,11 @@ export default function RootNavigator() {
           options={{ title: 'Material Comparison' }}
         />
         <Stack.Screen name="ProgressTracker" component={ProgressTracker} options={{ title: 'Progress Tracker' }} />
+        <Stack.Screen
+          name="NearbyStores"
+          component={NearbyStoresRoute}
+          options={{ title: 'Nearby Stores' }}
+        />
       </Stack.Navigator>
     </NavigationContainer>
   );
