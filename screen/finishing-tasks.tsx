@@ -1,9 +1,6 @@
-
-import React, { useCallback, useEffect, useState } from 'react';
+import React from 'react';
 
 import {
-  Alert,
-  Platform,
   ScrollView,
   StyleSheet,
   Text,
@@ -12,58 +9,18 @@ import {
   View,
 } from 'react-native';
 
+import { isOverdue } from '@/features/tasks/model';
+import { useFinishingTasksViewModel } from '@/features/tasks/useFinishingTasksViewModel';
 import { useTheme } from '@/theme/ThemeContext';
 import { shadow, ThemeColors } from '@/theme/tokens';
 
-import {
-  loadProjects,
-  loadTasks,
-  saveTasks,
-  Project,
-  FinishingTask,
-} from '../projectStorage';
+// View: the Finishing Tasks screen.
+// It only shows data and passes button presses to the ViewModel
+// (useFinishingTasksViewModel). Loading, checking and saving live there (MVVM).
 
 type Props = {
   initialProjectId?: string;
 };
-
-const DEFAULT_TASKS = [
-  'Measure rooms',
-  'Choose floor tiles',
-  'Paint walls',
-  'Install lighting',
-  'Install flooring',
-  'Final inspection',
-];
-
-function showMessage(title: string, message: string) {
-  if (Platform.OS === 'web') {
-    window.alert(`${title}\n\n${message}`);
-  } else {
-    Alert.alert(title, message);
-  }
-}
-
-function formatDeadline(value: string): string {
-  if (!/^\d{8}$/.test(value)) return value;
-
-  return `${value.slice(0, 4)}-${value.slice(4, 6)}-${value.slice(6, 8)}`;
-}
-
-function isValidDate(value: string): boolean {
-  if (!/^\d{8}$/.test(value)) return false;
-
-  const year = Number(value.slice(0, 4));
-  const month = Number(value.slice(4, 6));
-  const day = Number(value.slice(6, 8));
-  const date = new Date(year, month - 1, day);
-
-  return (
-    date.getFullYear() === year &&
-    date.getMonth() === month - 1 &&
-    date.getDate() === day
-  );
-}
 
 export default function FinishingTasksScreen({
   initialProjectId,
@@ -71,206 +28,45 @@ export default function FinishingTasksScreen({
   const { colors } = useTheme();
   const styles = createStyles(colors);
 
-  const [projects, setProjects] = useState<Project[]>([]);
-  const [tasksByProject, setTasksByProject] =
-    useState<Record<string, FinishingTask[]>>({});
-  const [selectedProjectId, setSelectedProjectId] =
-    useState(initialProjectId || '');
-  const [taskTitle, setTaskTitle] = useState('');
-  const [deadline, setDeadline] = useState('');
-  const [loading, setLoading] = useState(true);
-
-  const refresh = useCallback(async () => {
-    try {
-      const [savedProjects, savedTasks] = await Promise.all([
-        loadProjects(),
-        loadTasks(),
-      ]);
-
-      setProjects(savedProjects);
-      setTasksByProject(savedTasks);
-
-      setSelectedProjectId(current => {
-        const requested = initialProjectId || current;
-        return savedProjects.some(p => p.id === requested)
-          ? requested
-          : savedProjects[0]?.id || '';
-      });
-    } catch {
-      showMessage('Error', 'Could not load projects and tasks.');
-    } finally {
-      setLoading(false);
-    }
-  }, [initialProjectId]);
-
-  useEffect(() => {
-    void refresh();
-  }, [refresh]);
-
-  const tasks = selectedProjectId
-    ? tasksByProject[selectedProjectId] || []
-    : [];
-
-  const completedCount = tasks.filter(t => t.completed).length;
-
-  const persist = async (
-    updated: Record<string, FinishingTask[]>
-  ) => {
-    await saveTasks(updated);
-    setTasksByProject(updated);
-  };
-
-  const addTask = async () => {
-    if (!selectedProjectId) {
-      showMessage('No project', 'Please create a project first.');
-      return;
-    }
-
-    if (!taskTitle.trim()) {
-      showMessage('Missing task name', 'Enter a task name.');
-      return;
-    }
-
-    if (deadline && deadline.length !== 8) {
-      showMessage(
-        'Incomplete date',
-        'Enter 8 digits in YYYYMMDD format, e.g. 20261215.'
-      );
-      return;
-    }
-
-    if (deadline && !isValidDate(deadline)) {
-      showMessage(
-        'Invalid date',
-        'Enter a valid date, e.g. 20261215.'
-      );
-      return;
-    }
-
-    const task: FinishingTask = {
-      id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-      projectId: selectedProjectId,
-      title: taskTitle.trim(),
-      deadline: deadline ? formatDeadline(deadline) : '',
-      completed: false,
-    };
-
-    try {
-      await persist({
-        ...tasksByProject,
-        [selectedProjectId]: [task, ...tasks],
-      });
-
-      setTaskTitle('');
-      setDeadline('');
-    } catch {
-      showMessage('Error', 'Could not save the task.');
-    }
-  };
-
-  const toggleTask = async (taskId: string) => {
-    const updatedTasks = tasks.map(task =>
-      task.id === taskId
-        ? { ...task, completed: !task.completed }
-        : task
-    );
-
-    try {
-      await persist({
-        ...tasksByProject,
-        [selectedProjectId]: updatedTasks,
-      });
-    } catch {
-      showMessage('Error', 'Could not update the task.');
-    }
-  };
-
-  const deleteTask = (taskId: string) => {
-    const taskToDelete = tasks.find(task => task.id === taskId);
-    if (!taskToDelete) return;
-
-    const confirmDelete = () => {
-      void (async () => {
-        try {
-          const updatedTasks = {
-            ...tasksByProject,
-            [selectedProjectId]: tasks.filter(
-              task => task.id !== taskId
-            ),
-          };
-
-          await persist(updatedTasks);
-        } catch {
-          showMessage('Error', 'Could not delete the task.');
-        }
-      })();
-    };
-
-    if (Platform.OS === 'web') {
-      const confirmed = window.confirm(
-        `Delete "${taskToDelete.title}"? This action cannot be undone.`
-      );
-
-      if (confirmed) {
-        confirmDelete();
-      }
-
-      return;
-    }
-
-    Alert.alert(
-      'Delete task?',
-      `Are you sure you want to delete "${taskToDelete.title}"?`,
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Delete',
-          style: 'destructive',
-          onPress: confirmDelete,
-        },
-      ]
-    );
-  };
-
-  const addSuggestedTasks = async () => {
-    if (!selectedProjectId) {
-      showMessage('No project', 'Please create a project first.');
-      return;
-    }
-
-    const existing = new Set(
-      tasks.map(task => task.title.toLowerCase())
-    );
-
-    const suggestions: FinishingTask[] = DEFAULT_TASKS
-      .filter(title => !existing.has(title.toLowerCase()))
-      .map(title => ({
-        id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}-${title.length}`,
-        projectId: selectedProjectId,
-        title,
-        deadline: '',
-        completed: false,
-      }));
-
-    if (suggestions.length === 0) {
-      showMessage('Already added', 'All suggested tasks are present.');
-      return;
-    }
-
-    try {
-      await persist({
-        ...tasksByProject,
-        [selectedProjectId]: [...tasks, ...suggestions],
-      });
-    } catch {
-      showMessage('Error', 'Could not add suggested tasks.');
-    }
-  };
+  const {
+    projects,
+    selectedProjectId,
+    tasks,
+    progress,
+    taskTitle,
+    deadline,
+    errors,
+    loading,
+    loadError,
+    refresh,
+    selectProject,
+    updateTitle,
+    updateDeadline,
+    addTask,
+    toggleTask,
+    deleteTask,
+    addSuggestedTasks,
+  } = useFinishingTasksViewModel(initialProjectId);
 
   if (loading) {
     return (
       <View style={styles.center}>
         <Text style={styles.muted}>Loading tasks...</Text>
+      </View>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <View style={styles.center}>
+        <View style={styles.card}>
+          <Text style={styles.cardTitle}>Something went wrong</Text>
+          <Text style={styles.muted}>{loadError}</Text>
+
+          <TouchableOpacity style={styles.primaryButton} onPress={refresh}>
+            <Text style={styles.primaryButtonText}>Try again</Text>
+          </TouchableOpacity>
+        </View>
       </View>
     );
   }
@@ -307,7 +103,7 @@ export default function FinishingTasksScreen({
                   selectedProjectId === project.id &&
                     styles.projectChipActive,
                 ]}
-                onPress={() => setSelectedProjectId(project.id)}
+                onPress={() => selectProject(project.id)}
               >
                 <Text
                   style={[
@@ -325,30 +121,20 @@ export default function FinishingTasksScreen({
           <View style={styles.progressCard}>
             <View style={styles.progressTop}>
               <Text style={styles.cardTitle}>Project progress</Text>
-              <Text style={styles.progressPercent}>
-                {tasks.length
-                  ? Math.round((completedCount / tasks.length) * 100)
-                  : 0}%
-              </Text>
+              <Text style={styles.progressPercent}>{progress.percent}%</Text>
             </View>
 
             <View style={styles.progressTrack}>
               <View
                 style={[
                   styles.progressFill,
-                  {
-                    width: `${
-                      tasks.length
-                        ? (completedCount / tasks.length) * 100
-                        : 0
-                    }%`,
-                  },
+                  { width: `${progress.percent}%` },
                 ]}
               />
             </View>
 
             <Text style={styles.muted}>
-              {completedCount} of {tasks.length} tasks completed
+              {progress.completed} of {progress.total} tasks completed
             </Text>
           </View>
 
@@ -357,25 +143,30 @@ export default function FinishingTasksScreen({
 
             <Text style={styles.label}>Task name *</Text>
             <TextInput
-              style={styles.input}
+              style={[styles.input, errors.title ? styles.inputError : null]}
               placeholder="e.g. Paint the living room"
               placeholderTextColor={colors.muted}
               value={taskTitle}
-              onChangeText={setTaskTitle}
+              onChangeText={updateTitle}
+              maxLength={60}
             />
+            {errors.title ? (
+              <Text style={styles.errorText}>{errors.title}</Text>
+            ) : null}
 
             <Text style={styles.label}>Deadline (optional)</Text>
             <TextInput
-              style={styles.input}
+              style={[styles.input, errors.deadline ? styles.inputError : null]}
               placeholder="YYYYMMDD (e.g. 20261215)"
               placeholderTextColor={colors.muted}
               value={deadline}
-              onChangeText={text =>
-                setDeadline(text.replace(/[^0-9]/g, '').slice(0, 8))
-              }
+              onChangeText={updateDeadline}
               keyboardType="number-pad"
               maxLength={8}
             />
+            {errors.deadline ? (
+              <Text style={styles.errorText}>{errors.deadline}</Text>
+            ) : null}
 
             <Text style={styles.helper}>
               Numbers only: enter year, month, and day.
@@ -411,20 +202,7 @@ export default function FinishingTasksScreen({
             </View>
           ) : (
             tasks.map(task => {
-              const digits = task.deadline.replace(/-/g, '');
-              const valid = isValidDate(digits);
-
-              const overdue =
-                valid &&
-                !task.completed &&
-                new Date(
-                  Number(digits.slice(0, 4)),
-                  Number(digits.slice(4, 6)) - 1,
-                  Number(digits.slice(6, 8)),
-                  23,
-                  59,
-                  59
-                ) < new Date();
+              const overdue = isOverdue(task);
 
               return (
                 <View
@@ -463,7 +241,7 @@ export default function FinishingTasksScreen({
                       ]}
                     >
                       {task.deadline
-                        ? `${overdue ? 'Overdue · ' : 'Deadline · '}${formatDeadline(digits)}`
+                        ? `${overdue ? 'Overdue · ' : 'Deadline · '}${task.deadline}`
                         : 'No deadline set'}
                     </Text>
 
@@ -474,7 +252,7 @@ export default function FinishingTasksScreen({
 
                   <TouchableOpacity
                     style={styles.deleteButton}
-                    onPress={() => deleteTask(task.id)}
+                    onPress={() => deleteTask(task)}
                     accessibilityRole="button"
                     accessibilityLabel={`Delete ${task.title}`}
                   >
@@ -613,6 +391,15 @@ function createStyles(colors: ThemeColors) {
       padding: 13,
       fontSize: 15,
       color: colors.title,
+    },
+    inputError: {
+      borderColor: colors.danger,
+      backgroundColor: colors.dangerLight,
+    },
+    errorText: {
+      color: colors.danger,
+      fontSize: 12,
+      marginTop: 5,
     },
     primaryButton: {
       backgroundColor: colors.accent,
