@@ -1,5 +1,5 @@
 
-import React, { useState } from "react";
+import React from "react";
 import {
   ScrollView,
   Text,
@@ -7,29 +7,36 @@ import {
   View,
   Pressable,
   StyleSheet,
+  TouchableOpacity,
 } from "react-native";
 
+import { MATERIALS } from '@/features/estimator/model';
+import { useCostEstimatorViewModel } from '@/features/estimator/useCostEstimatorViewModel';
 import { useTheme } from '@/theme/ThemeContext';
 import { shadow, ThemeColors } from '@/theme/tokens';
 
-const materials = [
-  { name: "Ceramic", price: 350 },
-  { name: "Porcelain", price: 550 },
-  { name: "Marble", price: 1200 },
-];
+// View: the Cost Estimator. It only shows data and sends button presses
+// to useCostEstimatorViewModel; the rules are in the estimator model (MVVM).
 
 export default function CostEstimator() {
   const { colors } = useTheme();
   const styles = createStyles(colors);
 
-  const [material, setMaterial] = useState("Ceramic");
-  const [quantity, setQuantity] = useState("50");
-
-  const selectedMaterial =
-    materials.find((item) => item.name === material) ?? materials[0];
-
-  const total =
-    Math.max(0, Number(quantity) || 0) * selectedMaterial.price;
+  const {
+    material: selectedMaterial,
+    materialId,
+    setMaterialId,
+    areaText: quantity,
+    areaError,
+    updateArea,
+    total,
+    estimates,
+    loading,
+    loadError,
+    refresh,
+    saveEstimate,
+    deleteEstimate,
+  } = useCostEstimatorViewModel();
 
   return (
     <ScrollView
@@ -55,13 +62,13 @@ export default function CostEstimator() {
 
       <Text style={styles.label}>Choose Material</Text>
       <View style={styles.materialOptions}>
-        {materials.map((item) => {
-          const isSelected = material === item.name;
+        {MATERIALS.map((item) => {
+          const isSelected = materialId === item.id;
 
           return (
             <Pressable
-              key={item.name}
-              onPress={() => setMaterial(item.name)}
+              key={item.id}
+              onPress={() => setMaterialId(item.id)}
               style={[
                 styles.materialButton,
                 isSelected && styles.selectedMaterial,
@@ -73,7 +80,7 @@ export default function CostEstimator() {
                   isSelected && styles.selectedText,
                 ]}
               >
-                {item.name}
+                {item.shortName}
               </Text>
               <Text
                 style={[
@@ -100,15 +107,16 @@ export default function CostEstimator() {
 
       <Text style={styles.label}>Area Required (m²)</Text>
       <TextInput
-        style={styles.input}
+        style={[styles.input, areaError ? styles.inputError : null]}
         value={quantity}
-        onChangeText={(value) =>
-          setQuantity(value.replace(/[^0-9.]/g, ""))
-        }
+        onChangeText={updateArea}
         keyboardType="decimal-pad"
         placeholder="Enter area in square meters"
         placeholderTextColor={colors.muted}
+        maxLength={8}
+        accessibilityLabel="Area required in square meters"
       />
+      {areaError ? <Text style={styles.errorText}>{areaError}</Text> : null}
 
       <View style={styles.summaryCard}>
         <Text style={styles.summaryTitle}>Cost Breakdown</Text>
@@ -141,6 +149,54 @@ export default function CostEstimator() {
           </Text>
         </View>
       </View>
+
+      <TouchableOpacity
+        style={[styles.saveButton, areaError ? styles.saveButtonDisabled : null]}
+        onPress={saveEstimate}
+        accessibilityRole="button"
+      >
+        <Text style={styles.saveButtonText}>Save estimate</Text>
+      </TouchableOpacity>
+
+      <Text style={styles.savedTitle}>Saved estimates</Text>
+
+      {loading ? (
+        <Text style={styles.savedEmpty}>Loading saved estimates...</Text>
+      ) : loadError ? (
+        <View style={styles.savedCard}>
+          <Text style={styles.errorText}>{loadError}</Text>
+          <TouchableOpacity onPress={refresh} accessibilityRole="button">
+            <Text style={styles.retryText}>Try again</Text>
+          </TouchableOpacity>
+        </View>
+      ) : estimates.length === 0 ? (
+        <Text style={styles.savedEmpty}>
+          No saved estimates yet. Tap "Save estimate" to keep one.
+        </Text>
+      ) : (
+        estimates.map((estimate) => (
+          <View key={estimate.id} style={styles.savedCard}>
+            <View style={styles.savedInfo}>
+              <Text style={styles.savedName}>{estimate.materialName}</Text>
+              <Text style={styles.savedDetail}>
+                {estimate.area} m² × {estimate.pricePerM2.toLocaleString("en-US")} EGP ·{" "}
+                {new Date(estimate.createdAt).toLocaleDateString()}
+              </Text>
+              <Text style={styles.savedTotal}>
+                {estimate.total.toLocaleString("en-US")} EGP
+              </Text>
+            </View>
+
+            <TouchableOpacity
+              onPress={() => deleteEstimate(estimate)}
+              accessibilityRole="button"
+              accessibilityLabel={`Delete ${estimate.materialName} estimate`}
+            >
+              <Text style={styles.deleteText}>Delete</Text>
+            </TouchableOpacity>
+          </View>
+        ))
+      )}
 
       <Text style={styles.note}>
         Sample prices for demonstration. Actual supplier prices may vary.
@@ -319,6 +375,83 @@ function createStyles(colors: ThemeColors) {
       color: colors.title,
       fontSize: 17,
       fontWeight: "800",
+    },
+    inputError: {
+      borderColor: colors.danger,
+      backgroundColor: colors.dangerLight,
+      marginBottom: 6,
+    },
+    errorText: {
+      color: colors.danger,
+      fontSize: 12,
+      marginBottom: 18,
+    },
+    saveButton: {
+      backgroundColor: colors.accent,
+      borderRadius: 13,
+      paddingVertical: 15,
+      alignItems: "center",
+      marginTop: 18,
+    },
+    saveButtonDisabled: {
+      opacity: 0.5,
+    },
+    saveButtonText: {
+      color: colors.white,
+      fontSize: 15,
+      fontWeight: "800",
+    },
+    savedTitle: {
+      color: colors.title,
+      fontSize: 17,
+      fontWeight: "800",
+      marginTop: 24,
+      marginBottom: 10,
+    },
+    savedEmpty: {
+      color: colors.muted,
+      fontSize: 13,
+      lineHeight: 19,
+    },
+    savedCard: {
+      backgroundColor: colors.surface,
+      ...shadow,
+      borderRadius: 16,
+      borderWidth: 1,
+      borderColor: colors.border,
+      padding: 15,
+      marginBottom: 10,
+      flexDirection: "row",
+      alignItems: "center",
+    },
+    savedInfo: {
+      flex: 1,
+    },
+    savedName: {
+      color: colors.title,
+      fontSize: 15,
+      fontWeight: "800",
+    },
+    savedDetail: {
+      color: colors.muted,
+      fontSize: 12,
+      marginTop: 3,
+    },
+    savedTotal: {
+      color: colors.accent,
+      fontSize: 16,
+      fontWeight: "800",
+      marginTop: 5,
+    },
+    deleteText: {
+      color: colors.danger,
+      fontWeight: "700",
+      paddingLeft: 12,
+    },
+    retryText: {
+      color: colors.accent,
+      fontWeight: "800",
+      paddingLeft: 12,
     },
     note: {
       color: colors.muted,
