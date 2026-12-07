@@ -1,54 +1,49 @@
 
-import React, { useState } from "react";
+import React from "react";
 import {
+  ActivityIndicator,
   ScrollView,
   Text,
   View,
   Pressable,
   StyleSheet,
+  TouchableOpacity,
 } from "react-native";
 
+import { useProgressTrackerViewModel } from '@/features/progress/useProgressTrackerViewModel';
 import { useTheme } from '@/theme/ThemeContext';
 import { shadow, ThemeColors } from '@/theme/tokens';
 
-const initialTasks = [
-  { id: 1, title: "Choose floor tiles", room: "Living Room", done: true },
-  { id: 2, title: "Paint the walls", room: "Living Room", done: true },
-  { id: 3, title: "Install lighting", room: "Living Room", done: false },
-  { id: 4, title: "Choose kitchen cabinets", room: "Kitchen", done: true },
-  { id: 5, title: "Install kitchen flooring", room: "Kitchen", done: false },
-  { id: 6, title: "Choose bathroom tiles", room: "Bathroom", done: false },
-];
+// View: the Progress Tracker. The checklist, the progress maths and saving
+// come from useProgressTrackerViewModel (MVVM).
 
 export default function ProgressTracker() {
   const { colors } = useTheme();
   const styles = createStyles(colors);
 
-  const [tasks, setTasks] = useState(initialTasks);
+  const { tasks, overall, rooms, loading, loadError, refresh, toggle } =
+    useProgressTrackerViewModel();
 
-  const completed = tasks.filter((task) => task.done).length;
-  const overall = Math.round((completed / tasks.length) * 100);
-
-  const getRoomProgress = (room: string) => {
-    const roomTasks = tasks.filter((task) => task.room === room);
-    const roomCompleted = roomTasks.filter((task) => task.done).length;
-
-    return {
-      total: roomTasks.length,
-      completed: roomCompleted,
-      percent: Math.round((roomCompleted / roomTasks.length) * 100),
-    };
-  };
-
-  const rooms = ["Living Room", "Kitchen", "Bathroom"];
-
-  const toggleTask = (id: number) => {
-    setTasks((currentTasks) =>
-      currentTasks.map((task) =>
-        task.id === id ? { ...task, done: !task.done } : task
-      )
+  if (loading) {
+    return (
+      <View style={[styles.container, styles.center]}>
+        <ActivityIndicator size="large" color={colors.accent} />
+        <Text style={styles.subtitle}>Loading your checklist...</Text>
+      </View>
     );
-  };
+  }
+
+  if (loadError) {
+    return (
+      <View style={[styles.container, styles.center]}>
+        <Text style={styles.sectionTitle}>Something went wrong</Text>
+        <Text style={styles.subtitle}>{loadError}</Text>
+        <TouchableOpacity onPress={refresh} accessibilityRole="button">
+          <Text style={styles.retryText}>Try again</Text>
+        </TouchableOpacity>
+      </View>
+    );
+  }
 
   return (
     <ScrollView
@@ -65,18 +60,18 @@ export default function ProgressTracker() {
       <View style={styles.heroCard}>
         <Text style={styles.heroLabel}>OVERALL COMPLETION</Text>
         <View style={styles.percentRow}>
-          <Text style={styles.percent}>{overall}%</Text>
+          <Text style={styles.percent}>{overall.percent}%</Text>
           <Text style={styles.heroEmoji}>⌂</Text>
         </View>
 
         <View style={styles.progressTrack}>
           <View
-            style={[styles.progressFill, { width: `${overall}%` }]}
+            style={[styles.progressFill, { width: `${overall.percent}%` }]}
           />
         </View>
 
         <Text style={styles.heroFooter}>
-          {completed} of {tasks.length} tasks completed
+          {overall.completed} of {overall.total} tasks completed
         </Text>
       </View>
 
@@ -85,8 +80,8 @@ export default function ProgressTracker() {
         <Text style={styles.sectionHint}>By area</Text>
       </View>
 
-      {rooms.map((room) => {
-        const progress = getRoomProgress(room);
+      {rooms.map((progress) => {
+        const room = progress.room;
 
         return (
           <View key={room} style={styles.roomCard}>
@@ -131,8 +126,11 @@ export default function ProgressTracker() {
       {tasks.map((task) => (
         <Pressable
           key={task.id}
-          onPress={() => toggleTask(task.id)}
+          onPress={() => toggle(task.id)}
           style={styles.taskCard}
+          accessibilityRole="checkbox"
+          accessibilityState={{ checked: task.done }}
+          accessibilityLabel={task.title}
         >
           <View
             style={[
@@ -164,7 +162,7 @@ export default function ProgressTracker() {
       ))}
 
       <Text style={styles.note}>
-        Demo project data · Your changes update the progress on this screen.
+        Your ticks are saved on this phone and kept after you close the app.
       </Text>
     </ScrollView>
   );
@@ -173,6 +171,17 @@ export default function ProgressTracker() {
 // Styles are built from the theme colours, so they follow light/dark mode.
 function createStyles(colors: ThemeColors) {
   return StyleSheet.create({
+    center: {
+      alignItems: "center",
+      justifyContent: "center",
+      padding: 24,
+    },
+    retryText: {
+      color: colors.accent,
+      fontSize: 15,
+      fontWeight: "800",
+      marginTop: 14,
+    },
     container: {
       flex: 1,
       backgroundColor: colors.background,
