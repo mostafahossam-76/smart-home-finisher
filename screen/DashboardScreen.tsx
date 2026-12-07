@@ -21,14 +21,14 @@ type Props = {
   onCreateProject: () => void;
   onOpenTasks: (projectId: string) => void;
   onEditProject: (project: Project) => void;
-  onFindStores?: (project: Project) => void;
+  onOpenPhotos?: (project: Project) => void;
 };
 
 export default function DashboardScreen({
   onCreateProject,
   onOpenTasks,
   onEditProject,
-  onFindStores,
+  onOpenPhotos,
 }: Props) {
   const { colors } = useTheme();
   const styles = createStyles(colors);
@@ -170,15 +170,15 @@ export default function DashboardScreen({
                 </Text>
               </TouchableOpacity>
 
-              {onFindStores ? (
+              {onOpenPhotos ? (
                 <TouchableOpacity
                   style={styles.secondaryButton}
-                  onPress={() => onFindStores(project)}
+                  onPress={() => onOpenPhotos(project)}
                   accessibilityRole="button"
-                  accessibilityLabel={`Find stores near ${project.name}`}
+                  accessibilityLabel={`Open photos of ${project.name}`}
                 >
                   <Text style={styles.secondaryButtonText}>
-                    🏪 Find stores nearby
+                    📷 Project photos
                   </Text>
                 </TouchableOpacity>
               ) : null}

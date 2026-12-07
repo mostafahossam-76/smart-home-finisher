@@ -1,9 +1,9 @@
 import React from 'react';
 import {
   ActivityIndicator,
-  Pressable,
   StyleSheet,
   Text,
+  TouchableOpacity,
   ViewStyle,
 } from 'react-native';
 
@@ -11,7 +11,9 @@ import { useTheme } from '@/theme/ThemeContext';
 import { fontSizes, radius, spacing, ThemeColors } from '@/theme/tokens';
 
 // One button style for the whole app.
-// variant: primary = orange, secondary = outlined, danger = red text.
+// variant: primary = green, secondary = outlined, danger = red text.
+// TouchableOpacity is used (like the other screens) so the colours
+// show correctly on iPhone too.
 
 type Props = {
   title: string;
@@ -35,16 +37,16 @@ export function AppButton({
   const isDisabled = disabled || loading;
 
   return (
-    <Pressable
+    <TouchableOpacity
       onPress={onPress}
       disabled={isDisabled}
+      activeOpacity={0.75}
       accessibilityRole="button"
       accessibilityState={{ disabled: isDisabled }}
-      style={({ pressed }) => [
+      style={[
         styles.button,
         styles[variant],
-        pressed && styles.pressed,
-        isDisabled && styles.disabled,
+        isDisabled ? styles.disabled : null,
         style,
       ]}
     >
@@ -55,7 +57,7 @@ export function AppButton({
       ) : (
         <Text style={[styles.text, styles[`${variant}Text`]]}>{title}</Text>
       )}
-    </Pressable>
+    </TouchableOpacity>
   );
 }
 

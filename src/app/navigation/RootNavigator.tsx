@@ -27,7 +27,7 @@ import ToolsScreen from '../../../screen/ToolsScreen';
 import CostEstimator from '../../../screen/CostEstimator';
 import MaterialComparison from '../../../screen/MaterialComparison';
 import ProgressTracker from '../../../screen/ProgressTracker';
-import NearbyStoresScreen from '../../../screen/NearbyStoresScreen';
+import ProjectPhotosScreen from '../../../screen/ProjectPhotosScreen';
 
 // App navigation (Lab 03): a stack with the 4 bottom tabs inside it.
 // Tabs = the main areas used all the time.
@@ -52,7 +52,7 @@ function ProjectsRoute() {
     <DashboardScreen
       onCreateProject={() => navigation.navigate('ProjectForm')}
       onEditProject={project => navigation.navigate('ProjectForm', { project })}
-      onFindStores={project => navigation.navigate('NearbyStores', { project })}
+      onOpenPhotos={project => navigation.navigate('ProjectPhotos', { project })}
       onOpenTasks={projectId =>
         navigation.navigate('Main', { screen: 'Tasks', params: { projectId } })
       }
@@ -87,17 +87,10 @@ function ToolsRoute() {
   );
 }
 
-function NearbyStoresRoute() {
-  const navigation = useNavigation<RootNavigation>();
-  const route = useRoute<RouteProp<RootStackParamList, 'NearbyStores'>>();
-  const { project } = route.params;
+function ProjectPhotosRoute() {
+  const route = useRoute<RouteProp<RootStackParamList, 'ProjectPhotos'>>();
 
-  return (
-    <NearbyStoresScreen
-      project={project}
-      onEditProject={() => navigation.navigate('ProjectForm', { project })}
-    />
-  );
+  return <ProjectPhotosScreen project={route.params.project} />;
 }
 
 function ProjectFormRoute() {
@@ -204,9 +197,9 @@ export default function RootNavigator() {
         />
         <Stack.Screen name="ProgressTracker" component={ProgressTracker} options={{ title: 'Progress Tracker' }} />
         <Stack.Screen
-          name="NearbyStores"
-          component={NearbyStoresRoute}
-          options={{ title: 'Nearby Stores' }}
+          name="ProjectPhotos"
+          component={ProjectPhotosRoute}
+          options={{ title: 'Project Photos' }}
         />
       </Stack.Navigator>
     </NavigationContainer>
