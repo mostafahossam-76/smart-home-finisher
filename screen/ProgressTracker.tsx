@@ -8,6 +8,9 @@ import {
   StyleSheet,
 } from "react-native";
 
+import { useTheme } from '@/theme/ThemeContext';
+import { shadow, ThemeColors } from '@/theme/tokens';
+
 const initialTasks = [
   { id: 1, title: "Choose floor tiles", room: "Living Room", done: true },
   { id: 2, title: "Paint the walls", room: "Living Room", done: true },
@@ -18,6 +21,9 @@ const initialTasks = [
 ];
 
 export default function ProgressTracker() {
+  const { colors } = useTheme();
+  const styles = createStyles(colors);
+
   const [tasks, setTasks] = useState(initialTasks);
 
   const completed = tasks.filter((task) => task.done).length;
@@ -164,206 +170,211 @@ export default function ProgressTracker() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#F6F7F2",
-  },
-  content: {
-    padding: 22,
-    paddingTop: 52,
-    paddingBottom: 35,
-  },
-  eyebrow: {
-    color: "#6B806D",
-    fontSize: 11,
-    fontWeight: "700",
-    letterSpacing: 2,
-    marginBottom: 8,
-  },
-  heading: {
-    color: "#203B2A",
-    fontSize: 29,
-    fontWeight: "800",
-  },
-  subtitle: {
-    color: "#737B73",
-    fontSize: 14,
-    lineHeight: 21,
-    marginTop: 8,
-    marginBottom: 23,
-  },
-  heroCard: {
-    backgroundColor: "#203B2A",
-    padding: 23,
-    borderRadius: 23,
-    marginBottom: 27,
-  },
-  heroLabel: {
-    color: "#C5D5C4",
-    fontSize: 11,
-    fontWeight: "700",
-    letterSpacing: 1.2,
-  },
-  percentRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginTop: 9,
-    marginBottom: 15,
-  },
-  percent: {
-    color: "#FFFFFF",
-    fontSize: 49,
-    fontWeight: "800",
-  },
-  heroEmoji: {
-    color: "#D5E5CF",
-    fontSize: 42,
-  },
-  progressTrack: {
-    height: 9,
-    borderRadius: 8,
-    backgroundColor: "#506451",
-    overflow: "hidden",
-  },
-  progressFill: {
-    height: "100%",
-    backgroundColor: "#C6DDBB",
-    borderRadius: 8,
-  },
-  heroFooter: {
-    color: "#D5E1D2",
-    fontSize: 13,
-    marginTop: 13,
-  },
-  sectionHeader: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: 13,
-    marginTop: 2,
-  },
-  sectionTitle: {
-    color: "#203B2A",
-    fontSize: 19,
-    fontWeight: "800",
-  },
-  sectionHint: {
-    color: "#7A8279",
-    fontSize: 11,
-  },
-  roomCard: {
-    backgroundColor: "#FFFFFF",
-    borderRadius: 17,
-    padding: 16,
-    marginBottom: 12,
-    borderWidth: 1,
-    borderColor: "#E9ECE5",
-  },
-  roomTop: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginBottom: 14,
-  },
-  roomIcon: {
-    width: 42,
-    height: 42,
-    borderRadius: 13,
-    backgroundColor: "#EAF1E7",
-    alignItems: "center",
-    justifyContent: "center",
-    marginRight: 12,
-  },
-  roomIconText: {
-    color: "#203B2A",
-    fontSize: 17,
-    fontWeight: "800",
-  },
-  roomInfo: {
-    flex: 1,
-  },
-  roomName: {
-    color: "#203B2A",
-    fontSize: 14,
-    fontWeight: "700",
-  },
-  roomDetail: {
-    color: "#858B83",
-    fontSize: 12,
-    marginTop: 4,
-  },
-  roomPercent: {
-    color: "#203B2A",
-    fontSize: 16,
-    fontWeight: "800",
-  },
-  roomTrack: {
-    height: 6,
-    backgroundColor: "#E9ECE5",
-    borderRadius: 6,
-    overflow: "hidden",
-  },
-  roomFill: {
-    height: "100%",
-    backgroundColor: "#6F936F",
-    borderRadius: 6,
-  },
-  taskCard: {
-    backgroundColor: "#FFFFFF",
-    borderRadius: 15,
-    padding: 15,
-    marginBottom: 10,
-    flexDirection: "row",
-    alignItems: "center",
-    borderWidth: 1,
-    borderColor: "#E9ECE5",
-  },
-  checkbox: {
-    width: 25,
-    height: 25,
-    borderRadius: 8,
-    borderWidth: 1.5,
-    borderColor: "#B9C4B5",
-    alignItems: "center",
-    justifyContent: "center",
-    marginRight: 12,
-  },
-  checkboxDone: {
-    backgroundColor: "#203B2A",
-    borderColor: "#203B2A",
-  },
-  checkmark: {
-    color: "#FFFFFF",
-    fontSize: 15,
-    fontWeight: "800",
-  },
-  taskInfo: {
-    flex: 1,
-  },
-  taskTitle: {
-    color: "#26352A",
-    fontSize: 13,
-    fontWeight: "700",
-  },
-  taskTitleDone: {
-    color: "#8A9188",
-    textDecorationLine: "line-through",
-  },
-  taskRoom: {
-    color: "#858B83",
-    fontSize: 11,
-    marginTop: 5,
-  },
-  taskArrow: {
-    color: "#6B806D",
-    fontSize: 19,
-    marginLeft: 8,
-  },
-  note: {
-    color: "#8A9188",
-    fontSize: 11,
-    textAlign: "center",
-    marginTop: 14,
-  },
-});
+// Styles are built from the theme colours, so they follow light/dark mode.
+function createStyles(colors: ThemeColors) {
+  return StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    content: {
+      padding: 22,
+      paddingTop: 20,
+      paddingBottom: 35,
+    },
+    eyebrow: {
+      color: colors.accent,
+      fontSize: 11,
+      fontWeight: "700",
+      letterSpacing: 2,
+      marginBottom: 8,
+    },
+    heading: {
+      color: colors.title,
+      fontSize: 29,
+      fontWeight: "800",
+    },
+    subtitle: {
+      color: colors.muted,
+      fontSize: 14,
+      lineHeight: 21,
+      marginTop: 8,
+      marginBottom: 23,
+    },
+    heroCard: {
+      backgroundColor: colors.accent,
+      padding: 23,
+      borderRadius: 23,
+      marginBottom: 27,
+    },
+    heroLabel: {
+      color: colors.white,
+      fontSize: 11,
+      fontWeight: "700",
+      letterSpacing: 1.2,
+    },
+    percentRow: {
+      flexDirection: "row",
+      justifyContent: "space-between",
+      alignItems: "center",
+      marginTop: 9,
+      marginBottom: 15,
+    },
+    percent: {
+      color: colors.white,
+      fontSize: 49,
+      fontWeight: "800",
+    },
+    heroEmoji: {
+      color: colors.white,
+      fontSize: 42,
+    },
+    progressTrack: {
+      height: 9,
+      borderRadius: 8,
+      backgroundColor: 'rgba(255,255,255,0.3)',
+      overflow: "hidden",
+    },
+    progressFill: {
+      height: "100%",
+      backgroundColor: colors.white,
+      borderRadius: 8,
+    },
+    heroFooter: {
+      color: colors.white,
+      fontSize: 13,
+      marginTop: 13,
+    },
+    sectionHeader: {
+      flexDirection: "row",
+      justifyContent: "space-between",
+      alignItems: "center",
+      marginBottom: 13,
+      marginTop: 2,
+    },
+    sectionTitle: {
+      color: colors.title,
+      fontSize: 19,
+      fontWeight: "800",
+    },
+    sectionHint: {
+      color: colors.muted,
+      fontSize: 11,
+    },
+    roomCard: {
+      backgroundColor: colors.surface,
+      ...shadow,
+      borderRadius: 17,
+      padding: 16,
+      marginBottom: 12,
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    roomTop: {
+      flexDirection: "row",
+      alignItems: "center",
+      marginBottom: 14,
+    },
+    roomIcon: {
+      width: 42,
+      height: 42,
+      borderRadius: 13,
+      backgroundColor: colors.accentLight,
+      alignItems: "center",
+      justifyContent: "center",
+      marginRight: 12,
+    },
+    roomIconText: {
+      color: colors.title,
+      fontSize: 17,
+      fontWeight: "800",
+    },
+    roomInfo: {
+      flex: 1,
+    },
+    roomName: {
+      color: colors.title,
+      fontSize: 14,
+      fontWeight: "700",
+    },
+    roomDetail: {
+      color: colors.muted,
+      fontSize: 12,
+      marginTop: 4,
+    },
+    roomPercent: {
+      color: colors.title,
+      fontSize: 16,
+      fontWeight: "800",
+    },
+    roomTrack: {
+      height: 6,
+      backgroundColor: colors.border,
+      borderRadius: 6,
+      overflow: "hidden",
+    },
+    roomFill: {
+      height: "100%",
+      backgroundColor: colors.accent,
+      borderRadius: 6,
+    },
+    taskCard: {
+      backgroundColor: colors.surface,
+      ...shadow,
+      borderRadius: 15,
+      padding: 15,
+      marginBottom: 10,
+      flexDirection: "row",
+      alignItems: "center",
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    checkbox: {
+      width: 25,
+      height: 25,
+      borderRadius: 8,
+      borderWidth: 1.5,
+      borderColor: colors.border,
+      alignItems: "center",
+      justifyContent: "center",
+      marginRight: 12,
+    },
+    checkboxDone: {
+      backgroundColor: colors.accent,
+      borderColor: colors.accent,
+    },
+    checkmark: {
+      color: colors.white,
+      fontSize: 15,
+      fontWeight: "800",
+    },
+    taskInfo: {
+      flex: 1,
+    },
+    taskTitle: {
+      color: colors.title,
+      fontSize: 13,
+      fontWeight: "700",
+    },
+    taskTitleDone: {
+      color: colors.muted,
+      textDecorationLine: "line-through",
+    },
+    taskRoom: {
+      color: colors.muted,
+      fontSize: 11,
+      marginTop: 5,
+    },
+    taskArrow: {
+      color: colors.accent,
+      fontSize: 19,
+      marginLeft: 8,
+    },
+    note: {
+      color: colors.muted,
+      fontSize: 11,
+      textAlign: "center",
+      marginTop: 14,
+    },
+  });
+}
