@@ -145,30 +145,3 @@ export function buildSuggestedTasks(
     id: `${Date.now()}-${index}-${Math.random().toString(36).slice(2, 8)}`,
   }));
 }
-
-export type TaskFilter = 'All' | 'To do' | 'Done';
-
-export const TASK_FILTERS: TaskFilter[] = ['All', 'To do', 'Done'];
-
-// Keeps the tasks that match the filter, with unfinished tasks first
-// and the closest deadline at the top. Tasks with no deadline go last.
-export function filterAndSortTasks(
-  tasks: FinishingTask[],
-  filter: TaskFilter
-): FinishingTask[] {
-  const matching = tasks.filter(task => {
-    if (filter === 'To do') return !task.completed;
-    if (filter === 'Done') return task.completed;
-    return true;
-  });
-
-  return [...matching].sort((a, b) => {
-    if (a.completed !== b.completed) {
-      return a.completed ? 1 : -1;
-    }
-
-    const aDeadline = a.deadline || '9999-99-99';
-    const bDeadline = b.deadline || '9999-99-99';
-    return aDeadline.localeCompare(bDeadline);
-  });
-}
