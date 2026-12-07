@@ -1,5 +1,5 @@
 
-import React, { useState } from "react";
+import React from "react";
 import {
   ScrollView,
   Text,
@@ -8,24 +8,28 @@ import {
   StyleSheet,
 } from "react-native";
 
+import { useMaterialComparisonViewModel } from '@/features/estimator/useMaterialComparisonViewModel';
 import { useTheme } from '@/theme/ThemeContext';
 import { shadow, ThemeColors } from '@/theme/tokens';
 
-const materials = [
-  { name: "Ceramic Tiles", price: 350, durability: 7, maintenance: "Easy" },
-  { name: "Porcelain Tiles", price: 550, durability: 9, maintenance: "Easy" },
-  { name: "Marble", price: 1200, durability: 9, maintenance: "High" },
-];
+// View: compares two materials. The chosen materials and the comparison
+// come from useMaterialComparisonViewModel (MVVM).
 
 export default function MaterialComparison() {
   const { colors } = useTheme();
   const styles = createStyles(colors);
 
-  const [first, setFirst] = useState(0);
-  const [second, setSecond] = useState(1);
-
-  const a = materials[first];
-  const b = materials[second];
+  const {
+    materials,
+    firstId,
+    secondId,
+    selectFirst,
+    selectSecond,
+    first: a,
+    second: b,
+    sameMaterial,
+    comparison,
+  } = useMaterialComparisonViewModel();
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
@@ -36,8 +40,8 @@ export default function MaterialComparison() {
       </Text>
 
       {[0, 1].map((slot) => {
-        const selected = slot === 0 ? first : second;
-        const setSelected = slot === 0 ? setFirst : setSecond;
+        const selected = slot === 0 ? firstId : secondId;
+        const setSelected = slot === 0 ? selectFirst : selectSecond;
 
         return (
           <View key={slot} style={styles.card}>
@@ -45,13 +49,15 @@ export default function MaterialComparison() {
               {slot === 0 ? "First material" : "Second material"}
             </Text>
 
-            {materials.map((item, index) => (
+            {materials.map((item) => (
               <Pressable
-                key={item.name}
-                onPress={() => setSelected(index)}
+                key={item.id}
+                onPress={() => setSelected(item.id)}
+                accessibilityRole="button"
+                accessibilityState={{ selected: selected === item.id }}
                 style={[
                   styles.option,
-                  selected === index && styles.selectedOption,
+                  selected === item.id && styles.selectedOption,
                 ]}
               >
                 <Text style={styles.materialName}>{item.name}</Text>
@@ -66,6 +72,13 @@ export default function MaterialComparison() {
 
       <View style={styles.resultCard}>
         <Text style={styles.resultTitle}>Comparison results</Text>
+
+        {sameMaterial ? (
+          <Text style={styles.lightText}>
+            You chose {a.name} twice. Pick two different materials to compare them.
+          </Text>
+        ) : (
+        <>
 
         <View style={styles.resultRow}>
           <Text style={styles.lightText}>{a.name}</Text>
@@ -85,13 +98,13 @@ export default function MaterialComparison() {
 
         <Text style={styles.lightText}>Price difference</Text>
         <Text style={styles.difference}>
-          EGP {Math.abs(a.price - b.price).toLocaleString("en-EG")}
+          EGP {comparison.priceDifference.toLocaleString("en-EG")}
         </Text>
 
         <Text style={styles.lightText}>
-          {a.price === b.price
-            ? "Both materials have the same price."
-            : `${a.price < b.price ? a.name : b.name} is cheaper.`}
+          {comparison.cheaperName
+            ? `${comparison.cheaperName} is cheaper.`
+            : "Both materials have the same price."}
         </Text>
 
         <Text style={styles.lightText}>
@@ -100,6 +113,8 @@ export default function MaterialComparison() {
         <Text style={styles.lightText}>
           Maintenance: {a.maintenance} vs {b.maintenance}
         </Text>
+        </>
+        )}
       </View>
     </ScrollView>
   );
