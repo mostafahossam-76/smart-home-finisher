@@ -1,5 +1,6 @@
-import React, { useMemo, useState } from "react";
+import React from "react";
 import {
+  ActivityIndicator,
   View,
   Text,
   TextInput,
@@ -10,133 +11,63 @@ import {
   SafeAreaView,
 } from "react-native";
 
+import {
+  CATEGORIES,
+  formatPrice,
+  Material,
+  TABS,
+} from '@/features/materials/model';
+import { useMaterialsViewModel } from '@/features/materials/useMaterialsViewModel';
 import { useTheme } from '@/theme/ThemeContext';
 import { shadow, ThemeColors } from '@/theme/tokens';
 
-type Material = {
-  id: number;
-  name: string;
-  category: string;
-  price: number;
-  unit: string;
-  image: string;
-};
-
-const MATERIALS: Material[] = [
-  {
-    id: 1,
-    name: "Ceramic Floor Tiles",
-    category: "Tiles",
-    price: 280,
-    unit: "m²",
-    image:
-      "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=800",
-  },
-  {
-    id: 2,
-    name: "Interior Wall Paint",
-    category: "Paint",
-    price: 650,
-    unit: "can",
-    image:
-      "https://images.unsplash.com/photo-1562259949-e8e7689d7828?w=800",
-  },
-  {
-    id: 3,
-    name: "Wooden Flooring",
-    category: "Flooring",
-    price: 450,
-    unit: "m²",
-    image:
-      "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?w=800",
-  },
-  {
-    id: 4,
-    name: "Modern Ceiling Light",
-    category: "Lighting",
-    price: 1200,
-    unit: "piece",
-    image:
-      "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?w=800",
-  },
-  {
-    id: 5,
-    name: "Bathroom Wall Tiles",
-    category: "Tiles",
-    price: 320,
-    unit: "m²",
-    image:
-      "https://images.unsplash.com/photo-1620626011761-996317b8d101?w=800",
-  },
-];
-
-const CATEGORIES = ["All", "Tiles", "Paint", "Flooring", "Lighting"];
-
-type Tab = "Catalog" | "My List" | "Saved";
+// View: the Materials screens (Catalog / My List / Saved).
+// The data, the list rules and saving are in useMaterialsViewModel (MVVM).
 
 export default function MaterialsScreens() {
   const { colors } = useTheme();
   const styles = createStyles(colors);
 
-  const [tab, setTab] = useState<Tab>("Catalog");
-  const [search, setSearch] = useState("");
-  const [category, setCategory] = useState("All");
-  const [quantities, setQuantities] = useState<Record<number, number>>({});
-  const [favorites, setFavorites] = useState<number[]>([]);
+  const {
+    tab,
+    setTab,
+    search,
+    setSearch,
+    category,
+    setCategory,
+    quantities,
+    favorites,
+    selectedMaterials,
+    savedMaterials,
+    displayedMaterials,
+    total,
+    loading,
+    loadError,
+    refresh,
+    changeQuantity,
+    toggleFavorite,
+  } = useMaterialsViewModel();
 
-  const filteredMaterials = useMemo(
-    () =>
-      MATERIALS.filter((material) => {
-        const matchesCategory =
-          category === "All" || material.category === category;
-        const matchesSearch = material.name
-          .toLowerCase()
-          .includes(search.toLowerCase());
-
-        return matchesCategory && matchesSearch;
-      }),
-    [category, search]
-  );
-
-  const selectedMaterials = MATERIALS.filter(
-    (material) => (quantities[material.id] ?? 0) > 0
-  );
-
-  const savedMaterials = MATERIALS.filter((material) =>
-    favorites.includes(material.id)
-  );
-
-  const total = selectedMaterials.reduce(
-    (sum, material) =>
-      sum + material.price * (quantities[material.id] ?? 0),
-    0
-  );
-
-  const formatPrice = (price: number) =>
-    `EGP ${price.toLocaleString("en-US")}`;
-
-  const changeQuantity = (id: number, amount: number) => {
-    setQuantities((previous) => {
-      const next = (previous[id] ?? 0) + amount;
-      const updated = { ...previous };
-
-      if (next <= 0) {
-        delete updated[id];
-      } else {
-        updated[id] = next;
-      }
-
-      return updated;
-    });
-  };
-
-  const toggleFavorite = (id: number) => {
-    setFavorites((previous) =>
-      previous.includes(id)
-        ? previous.filter((favoriteId) => favoriteId !== id)
-        : [...previous, id]
+  if (loading) {
+    return (
+      <View style={[styles.safeArea, styles.center]}>
+        <ActivityIndicator size="large" color={colors.accent} />
+        <Text style={styles.emptyText}>Loading your materials...</Text>
+      </View>
     );
-  };
+  }
+
+  if (loadError) {
+    return (
+      <View style={[styles.safeArea, styles.center]}>
+        <Text style={styles.emptyTitle}>Something went wrong</Text>
+        <Text style={styles.emptyText}>{loadError}</Text>
+        <TouchableOpacity style={styles.primaryButton} onPress={refresh}>
+          <Text style={styles.primaryButtonText}>Try again</Text>
+        </TouchableOpacity>
+      </View>
+    );
+  }
 
   const renderMaterial = (material: Material) => {
     const isFavorite = favorites.includes(material.id);
@@ -220,13 +151,6 @@ export default function MaterialsScreens() {
     );
   };
 
-  const displayedMaterials =
-    tab === "Catalog"
-      ? filteredMaterials
-      : tab === "My List"
-        ? selectedMaterials
-        : savedMaterials;
-
   return (
     <SafeAreaView style={styles.safeArea}>
       <ScrollView
@@ -247,7 +171,7 @@ export default function MaterialsScreens() {
         <Text style={styles.subtitle}>Everything for your dream home</Text>
 
         <View style={styles.tabs}>
-          {(["Catalog", "My List", "Saved"] as Tab[]).map((item) => (
+          {TABS.map((item) => (
             <TouchableOpacity
               key={item}
               onPress={() => setTab(item)}
@@ -277,6 +201,8 @@ export default function MaterialsScreens() {
               placeholderTextColor={colors.muted}
               value={search}
               onChangeText={setSearch}
+              maxLength={40}
+              accessibilityLabel="Search materials"
             />
 
             <ScrollView
@@ -357,6 +283,11 @@ export default function MaterialsScreens() {
 // Styles are built from the theme colours, so they follow light/dark mode.
 function createStyles(colors: ThemeColors) {
   return StyleSheet.create({
+    center: {
+      alignItems: "center",
+      justifyContent: "center",
+      padding: 24,
+    },
     safeArea: {
       flex: 1,
       backgroundColor: colors.background,
