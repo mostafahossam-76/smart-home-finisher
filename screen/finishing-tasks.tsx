@@ -19,6 +19,7 @@ import {
   Project,
   FinishingTask,
 } from '../projectStorage';
+import TaskVideoSearch from '../src/features/tasks/TaskVideoSearch';
 
 type Props = {
   initialProjectId?: string;
@@ -426,52 +427,56 @@ export default function FinishingTasksScreen({
                     task.completed && styles.taskCompleted,
                   ]}
                 >
-                  <TouchableOpacity
-                    style={[
-                      styles.checkCircle,
-                      task.completed && styles.checkCircleDone,
-                    ]}
-                    onPress={() => toggleTask(task.id)}
-                  >
-                    <Text style={styles.checkText}>
-                      {task.completed ? '✓' : ''}
-                    </Text>
-                  </TouchableOpacity>
-
-                  <View style={styles.taskInfo}>
-                    <Text
+                  <View style={styles.taskRow}>
+                    <TouchableOpacity
                       style={[
-                        styles.taskTitle,
-                        task.completed && styles.taskTitleDone,
+                        styles.checkCircle,
+                        task.completed && styles.checkCircleDone,
                       ]}
+                      onPress={() => toggleTask(task.id)}
                     >
-                      {task.title}
-                    </Text>
+                      <Text style={styles.checkText}>
+                        {task.completed ? '✓' : ''}
+                      </Text>
+                    </TouchableOpacity>
 
-                    <Text
-                      style={[
-                        styles.taskDeadline,
-                        overdue && styles.overdue,
-                      ]}
+                    <View style={styles.taskInfo}>
+                      <Text
+                        style={[
+                          styles.taskTitle,
+                          task.completed && styles.taskTitleDone,
+                        ]}
+                      >
+                        {task.title}
+                      </Text>
+
+                      <Text
+                        style={[
+                          styles.taskDeadline,
+                          overdue && styles.overdue,
+                        ]}
+                      >
+                        {task.deadline
+                          ? `${overdue ? 'Overdue · ' : 'Deadline · '}${formatDeadline(digits)}`
+                          : 'No deadline set'}
+                      </Text>
+
+                      <Text style={styles.statusText}>
+                        {task.completed ? 'Completed' : 'Not completed'}
+                      </Text>
+                    </View>
+
+                    <TouchableOpacity
+                      style={styles.deleteButton}
+                      onPress={() => deleteTask(task.id)}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Delete ${task.title}`}
                     >
-                      {task.deadline
-                        ? `${overdue ? 'Overdue · ' : 'Deadline · '}${formatDeadline(digits)}`
-                        : 'No deadline set'}
-                    </Text>
-
-                    <Text style={styles.statusText}>
-                      {task.completed ? 'Completed' : 'Not completed'}
-                    </Text>
+                      <Text style={styles.deleteText}>Delete</Text>
+                    </TouchableOpacity>
                   </View>
 
-                  <TouchableOpacity
-                    style={styles.deleteButton}
-                    onPress={() => deleteTask(task.id)}
-                    accessibilityRole="button"
-                    accessibilityLabel={`Delete ${task.title}`}
-                  >
-                    <Text style={styles.deleteText}>Delete</Text>
-                  </TouchableOpacity>
+                  <TaskVideoSearch taskTitle={task.title} />
                 </View>
               );
             })
@@ -642,14 +647,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   taskCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
     backgroundColor: '#FFFFFF',
     padding: 13,
     borderRadius: 14,
     borderWidth: 1,
     borderColor: '#E1E8DF',
     marginBottom: 10,
+  },
+  taskRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
   },
   taskCompleted: {
     backgroundColor: '#F0F6EF',

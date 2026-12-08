@@ -9,6 +9,7 @@ import {
   View,
 } from 'react-native';
 
+import ProjectPhotos from '@/features/projects/ProjectPhotos';
 import { Project } from '@/features/projects/model';
 import { useDashboardViewModel } from '@/features/projects/useDashboardViewModel';
 
@@ -32,6 +33,8 @@ export default function DashboardScreen({
     completedTotal,
     getProgress,
     deleteProject,
+    addPhotoToProject,
+    removePhotoFromProject,
     refresh,
   } = useDashboardViewModel();
 
@@ -152,6 +155,12 @@ export default function DashboardScreen({
               <Text style={styles.muted}>
                 {progress.completed} of {progress.total} tasks completed
               </Text>
+
+              <ProjectPhotos
+                photos={project.photos ?? []}
+                onAdd={() => addPhotoToProject(project)}
+                onRemove={uri => removePhotoFromProject(project, uri)}
+              />
 
               <TouchableOpacity
                 style={styles.secondaryButton}

@@ -14,6 +14,7 @@ export type Project = {
   budget?: number;
   spent?: number;
   createdAt?: string;
+  photos?: string[];
 };
 
 // What the user types in the form (always text).
@@ -103,5 +104,24 @@ export function updateProject(project: Project, form: ProjectForm): Project {
     area: Number(form.area),
     rooms: Number(form.rooms),
     location: form.location.trim(),
+  };
+}
+
+// Adds one photo to a project, keeping the ones it already has.
+export function addPhoto(project: Project, uri: string): Project {
+  const photos = project.photos ?? [];
+
+  if (photos.includes(uri)) {
+    return project;
+  }
+
+  return { ...project, photos: [...photos, uri] };
+}
+
+// Removes one photo from a project.
+export function removePhoto(project: Project, uri: string): Project {
+  return {
+    ...project,
+    photos: (project.photos ?? []).filter(photo => photo !== uri),
   };
 }
