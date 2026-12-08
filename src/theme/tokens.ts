@@ -2,11 +2,11 @@
 // There are two colour sets: light (white) mode and dark mode (Lab 03).
 
 export type ThemeColors = {
-  header: string; // top bar and tab bar background
+  header: string; // top bar and tab bar background (dark green)
   headerText: string; // text and icons on the header
-  accent: string; // green: buttons, active tab, highlights
+  accent: string; // burgundy: buttons, selected items, highlights
   accentLight: string;
-  background: string; // screen background
+  background: string; // screen background (cream)
   surface: string; // cards and input boxes
   title: string; // headings
   text: string; // normal text
@@ -17,45 +17,49 @@ export type ThemeColors = {
   danger: string;
   dangerLight: string;
   white: string;
+  tabActive: string; // selected tab on the green tab bar
   tabInactive: string;
 };
 
+// Colours: dark green + burgundy + cream (Home Finisher design).
 export const lightColors: ThemeColors = {
-  header: '#1F4D3A',
+  header: '#163B29',
   headerText: '#FFFFFF',
-  accent: '#2F855A',
-  accentLight: '#E3F2EA',
-  background: '#F3F6F4',
-  surface: '#FFFFFF',
-  title: '#1B3A2C',
-  text: '#1F2937',
-  muted: '#6B7A72',
-  border: '#E1E8E4',
-  success: '#2F855A',
-  successLight: '#E3F2EA',
-  danger: '#D64545',
-  dangerLight: '#FDECEC',
+  accent: '#6E1C2A',
+  accentLight: '#F3E6E4',
+  background: '#F4F0E5',
+  surface: '#FFFCF6',
+  title: '#2A1D1A',
+  text: '#3B302C',
+  muted: '#857870',
+  border: '#E6DED1',
+  success: '#2E6B4E',
+  successLight: '#E1EDE4',
+  danger: '#B42318',
+  dangerLight: '#FBE8E6',
   white: '#FFFFFF',
-  tabInactive: '#A9C7B8',
+  tabActive: '#F4F0E5',
+  tabInactive: '#8FAE9E',
 };
 
 export const darkColors: ThemeColors = {
-  header: '#10231A',
-  headerText: '#F1F5F3',
-  accent: '#3FA66F',
-  accentLight: '#1A3326',
-  background: '#0B1511',
-  surface: '#15221C',
-  title: '#F1F5F3',
-  text: '#E2E8E4',
-  muted: '#9AAFA4',
-  border: '#24362D',
-  success: '#48BB78',
+  header: '#0E2419',
+  headerText: '#F4F0E5',
+  accent: '#B5475A',
+  accentLight: '#3A1D24',
+  background: '#0C1611',
+  surface: '#16231C',
+  title: '#F4F0E5',
+  text: '#E6DFD4',
+  muted: '#A2988C',
+  border: '#28362F',
+  success: '#4CAF7A',
   successLight: '#1A3326',
   danger: '#F07070',
   dangerLight: '#3A1E22',
   white: '#FFFFFF',
-  tabInactive: '#5F7A6C',
+  tabActive: '#F4F0E5',
+  tabInactive: '#6E8B7C',
 };
 
 export const spacing = {

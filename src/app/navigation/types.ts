@@ -12,6 +12,7 @@ export type MainTabParamList = {
 };
 
 export type RootStackParamList = {
+  Welcome: undefined;
   Main: NavigatorScreenParams<MainTabParamList> | undefined;
   ProjectForm: { project?: Project } | undefined;
   CostEstimator: undefined;
