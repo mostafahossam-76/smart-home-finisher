@@ -28,6 +28,7 @@ import CostEstimator from '../../../screen/CostEstimator';
 import MaterialComparison from '../../../screen/MaterialComparison';
 import ProgressTracker from '../../../screen/ProgressTracker';
 import ProjectPhotosScreen from '../../../screen/ProjectPhotosScreen';
+import WelcomeScreen from '../../../screen/WelcomeScreen';
 
 // App navigation (Lab 03): a stack with the 4 bottom tabs inside it.
 // Tabs = the main areas used all the time.
@@ -87,6 +88,14 @@ function ToolsRoute() {
   );
 }
 
+// Welcome screen: Get Started replaces it with the tabs,
+// so the back button does not return to it.
+function WelcomeRoute() {
+  const navigation = useNavigation<RootNavigation>();
+
+  return <WelcomeScreen onGetStarted={() => navigation.replace('Main')} />;
+}
+
 function ProjectPhotosRoute() {
   const route = useRoute<RouteProp<RootStackParamList, 'ProjectPhotos'>>();
 
@@ -125,7 +134,7 @@ function MainTabs() {
         headerTitleStyle: { fontWeight: '700' },
         headerRight: () => <ThemeToggleButton />,
         tabBarStyle: { backgroundColor: colors.header, borderTopWidth: 0 },
-        tabBarActiveTintColor: colors.accent,
+        tabBarActiveTintColor: colors.tabActive,
         tabBarInactiveTintColor: colors.tabInactive,
         tabBarLabelStyle: { fontSize: 12, fontWeight: '700' },
       }}
@@ -174,6 +183,7 @@ export default function RootNavigator() {
   return (
     <NavigationContainer theme={navigationTheme}>
       <Stack.Navigator
+        initialRouteName="Welcome"
         screenOptions={{
           headerStyle: { backgroundColor: colors.header },
           headerTintColor: colors.headerText,
@@ -181,6 +191,7 @@ export default function RootNavigator() {
           contentStyle: { backgroundColor: colors.background },
         }}
       >
+        <Stack.Screen name="Welcome" component={WelcomeRoute} options={{ headerShown: false }} />
         <Stack.Screen name="Main" component={MainTabs} options={{ headerShown: false }} />
         <Stack.Screen
           name="ProjectForm"

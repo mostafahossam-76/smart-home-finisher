@@ -11,7 +11,7 @@ import { useTheme } from '@/theme/ThemeContext';
 import { fontSizes, radius, spacing, ThemeColors } from '@/theme/tokens';
 
 // One button style for the whole app.
-// variant: primary = green, secondary = outlined, danger = red text.
+// variant: primary = burgundy, secondary = outlined, danger = red text.
 // TouchableOpacity is used (like the other screens) so the colours
 // show correctly on iPhone too.
 
